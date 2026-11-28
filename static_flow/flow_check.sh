@@ -103,15 +103,18 @@ function logPermCheck {
     file2=`grep -a chmod_log config -r | cut -f3 -d"/" | cut -f1 -d"."`
 
     #finding the log related to the config file
-    if [ "${sarra_py_version:0:1}" == "3" ]; then
+    if [ "S{sarra_rs_version}" ]; then
+        path=$HOME/.cache/sr3rs/log/"$file1"_*.log
+    elif [ "${sarra_py_version:0:1}" == "3" -o "S{sarra_rs_version}" ]; then
         path=$HOME/.cache/sr3/log/"$file1"_*.log
     else
         path=$HOME/.cache/sarra/log/sr_"$file1"_*.log
     fi
-    #printf "$path \n"
+    #printf "checking logs Permissions for: $path, they should match ${perms} \n"
 
     #checking if the perms from the config is reflected in the file
     fileperms=`stat -c "%a %n" $path`
+
     if [[ "$fileperms" == *"${perms: -3}"* ]]; then
         printf "test %d success: Log perms confirmed\n" $tno
         passedno=$((${passedno}+1))
