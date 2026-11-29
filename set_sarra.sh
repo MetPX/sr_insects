@@ -32,8 +32,19 @@ echo "sr c is: ${sarra_cpump_binary}, PFX=${LGPFX} version: ${sarra_c_version} "
 #IFS=.; read -a sarra_c_version <<<"${sarra_c_version}"
 #IFS=${OLDIFS}
 
+if [ ! "${sarra_rs_version}" ]; then
+    if which sr3rs >/dev/null; then
+        sarra_rs_version="`sr3rs --version| awk '{print $2}'`"
+    fi
+
+   export LGPFX=""
+   echo "sr rust is: sr3rs, PFX=${LGPFX} version: ${sarra_rs_version} "
+fi
+
 if [ ! "${SR_DEV_APPNAME}" ]; then
-    if [[ "${sarra_py_version:0:1}" == "3" ]]; then
+    if [ "${sarra_rs_version}" ]; then
+        export SR_DEV_APPNAME=sr3rs
+    elif [[ "${sarra_py_version:0:1}" == "3" ]]; then
         export SR_DEV_APPNAME=sr3
     else
         export SR_DEV_APPNAME=sarra
@@ -46,13 +57,3 @@ fi
 export sarra_py_version
 export sarra_c_version
 
-if [ ! "${sarra_rs_version}" ]; then
-    if which sr3rs >/dev/null; then
-        sarra_rs_version="`sr3rs --version| awk '{print $2}'`"
-    fi
-fi
-
-if [ "${sarra_rs_version}" ]; then
-   export LGPFX=""
-   export SR_DEV_APPNAME=sr3rs
-fi

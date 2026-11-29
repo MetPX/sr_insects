@@ -81,10 +81,12 @@ fi
 echo "Cleanup flow_post... "
 if [ -f .flowpostpid ]; then
    flowpostpid="`cat .flowpostpid`"
-   if [ "`ps ax | awk ' $1 == '${flowpostpid}' { print $1; }; '`" ]; then
-       kill $flowpostpid
-       echo "Flow_post stopped."
-       sleep 2
+   if [ "${flowpostid}" ]; then
+       if [ "`ps ax | awk ' $1 == '${flowpostpid}' { print $1; }; '`" ]; then
+          kill $flowpostpid
+          echo "Flow_post stopped."
+          sleep 2
+       fi
    else
        echo "No properly started flow_post found running from pid file"
    fi

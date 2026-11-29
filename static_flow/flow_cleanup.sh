@@ -15,10 +15,6 @@ else
 fi
 flow_configs="`echo ${flow_configs} | tr '\n' ' '`"
 
-if [ "${sarra_rs_version}" ]; then
- flow_configs="`echo ${flow_configs} | sed 's+cpost/veille_f34+watch/veille_f34+' `"
-fi
-
 echo remove x attributes added by post then calculating checksums. in ${SAMPLEDATA}
 if [ `find ${SAMPLEDATA} -type f | xargs xattr -l|wc -l` ]; then 
   find ${SAMPLEDATA} -type f | xargs xattr -d user.sr_mtime >&/dev/null

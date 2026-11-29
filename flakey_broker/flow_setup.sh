@@ -23,7 +23,7 @@ flowsetuplog="$LOGDIR/flowsetup_f00.log"
 
 sudo bash -c "echo priming sudo before start"
 
-if [ ! "${sarra_rs_version}" ]; then
+if [ "${SR_DEV_APPNAME}" != "sr3rs" ]; then
     nohup bash -c "while true; do sr3 sanity; sleep 3; done" >>~/.cache/sr3/log/sr_sanity.log 2>&1  &
 fi
 
@@ -62,6 +62,8 @@ done
 mkdir -p "$CONFDIR" 2> /dev/null
 
 #flow_configs="`cd ${SR_CONFIG_EXAMPLES}; ls */*f[0-9][0-9].conf; ls */*f[0-9][0-9].inc`"
+
+printf "Installing test configs from: ${SR_TEST_CONFIGS}\n"
 flow_configs="`cd ${SR_TEST_CONFIGS}; ls */*f[0-9][0-9].inc; ls */*f[0-9][0-9].conf`"
 
 # this one pulls in stuff from package examples, need to get them from config sub-dir.
@@ -97,8 +99,8 @@ if [ "${sarra_py_version:0:1}" == "3" ]; then
    done
 fi
 
-if [ "${sarra_rs_version}" ]; then
-   mkdir ~/.config/sr3rs
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+   mkdir -p ~/.config/sr3rs
    cd ~/.config/sr3; tar -cf - * | (cd ../sr3rs; tar -xf - )
    flow_configs="`echo ${flow_configs}`"
    #cd ~/.config; cp sr3rs/cpost/shim_f61.conf sr3/cpost/veille_f34.conf
@@ -117,7 +119,7 @@ count_of_checks=0
 
 echo "Initializing with sr_audit... takes a minute or two"
 
-if [ "${sarra_rs_version}" ]; then
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
    export SR_DEV_APPNAME=sr3rs
    sr3rs --users declare
 elif [ "${sarra_py_version:0:1}" == "3" ]; then
@@ -195,7 +197,7 @@ fi
 #echo "Done."
 
 
-if [ "${sarra_rs_version}" ]; then
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
    POST=sr3rs_post
    CPOST=sr3rs_post
 elif [ "${sarra_py_version:0:1}" == "3" ]; then
@@ -226,7 +228,7 @@ $CPOST --config pelle_dd2_f05.conf >$LOGDIR/${LGPFX}cpost_pelle_dd2_f05_01.log 2
 echo "posting complete: `date +${SR_DATE_FMT}`"
 
 echo "sr starting "
-if [ "${sarra_rs_version}" ]; then
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
    sr3rs start
    ret=$?
 elif [ "${sarra_py_version:0:1}" == "3" ]; then

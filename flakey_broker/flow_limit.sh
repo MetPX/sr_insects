@@ -3,7 +3,7 @@
 . ./flow_include.sh
 
 function swap_poll {
-   if [ "${sarra_rs_version}" ]; then
+   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
       sr3rs stop poll/sftp_f62 poll/sftp_f63
       mv ~/.config/sr3rs/poll/sftp_f62.conf ~/.config/sr3rs/poll_save.conf
       cp ~/.config/sr3rs/poll/sftp_f63.conf ~/.config/sr3rs/poll/sftp_f62.conf

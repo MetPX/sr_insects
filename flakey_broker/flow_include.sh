@@ -4,7 +4,7 @@
 
 C_ALSO="`which sr_cpost`"
 
-if [ ! "${sarra_rs_version}" ]; then
+if [ ! "${SR_DEV_APPNAME}" == "sr3rs" ]; then
    C_ALSO="`which sr3_cpost`"
 else
   export SR_DEV_APPNAME=sr3rs
@@ -171,7 +171,7 @@ function countall {
   sumlogs msg_total $LOGDIR/${LGPFX}report_tsarra_f20_*.log
   totsarra="${tot}"
 
-  if [ "${sarra_rs_version}" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
        countthem "`grep -a 'flow posting message' "$LOGDIR"/post_t_dd1_f00_*.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
        countthem "`grep -a 'log after_post posted' "$LOGDIR"/${LGPFX}post_t_dd1_f00_*.log | wc -l`"
@@ -180,7 +180,7 @@ function countall {
   fi
   totshovel1="${tot}"
 
-  if [ "${sarra_rs_version}" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
        countthem "`grep -a 'flow posting message' "$LOGDIR"/post_t_dd2_f00_*.log | wc -l`"
        totshovel2="${tot}"
    
@@ -209,7 +209,7 @@ function countall {
 
 
 
-  if [ "${sarra_rs_version}" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
        countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -v directory | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
        countthem "`grep 'log after_post posted' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -v directory | wc -l`"
@@ -218,11 +218,11 @@ function countall {
   fi
   totfilewatch="${tot}"
 
-  if [ "${sarra_rs_version}" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
       countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep directory | wc -l`"
       totdirwatch="${tot}"
 
-      countthem "`sr3 status | grep -a 'wVip' | wc -l `"
+      countthem "`sr3rs status | grep -a 'wVip' | wc -l `"
       totwvip="${tot}"
   elif [[ "${sarra_py_version}" > "3.00.52" ]]; then
       countthem "`grep 'after_post posted .* a directory' "$LOGDIR"/${LGPFX}watch_f40_*.log | wc -l`"
@@ -245,7 +245,7 @@ function countall {
   sumlogs msg_total $LOGDIR/${LGPFX}subscribe_amqp_f30_*.log
   totmsgamqp="${tot}"
 
-  if [ "${sarra_rs_version}" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
           countthem "`grep -aE 'flow::log worked ok' "$LOGDIR"/${LGPFX}subscribe_amqp_f30_*.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
 	  countthem "`grep -aE 'after_work (directory|downloaded) ok:' "$LOGDIR"/${LGPFX}subscribe_amqp_f30_*.log | wc -l`"
@@ -255,7 +255,7 @@ function countall {
   totfileamqp="${tot}"
 
 
-  if [ "${sarra_rs_version}" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
       countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}sender_tsource2send_f50_*.log | grep directory | wc -l`"
       totdirsent=$((${tot}))
   elif [[ "${sarra_py_version}" > "3.00.25" ]]; then
@@ -268,7 +268,7 @@ function countall {
   fi
 
 
-  if [ "${sarra_rs_version}" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
       countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}sender_tsource2send_f50_*.log | grep -v directory | grep -v \'m, | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
       countthem "`grep -a 'log after_post posted' "$LOGDIR"/${LGPFX}sender_tsource2send_f50_*.log | grep -v directory | grep -v \'m, | wc -l`"
@@ -278,7 +278,7 @@ function countall {
   totfilesent="${tot}"
   totsent=$((${totfilesent}+${totdirsent}))
 
-  if [ "${sarra_rs_version}" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
       all_events='after_work (linked|directory|downloaded|removed|written from message) ok'
       countthem "`grep -aE "$all_events" "$LOGDIR"/${LGPFX}subscribe_rabbitmqtt_f31_*.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
@@ -296,7 +296,7 @@ function countall {
   countthem "`grep -aE "$all_events" "$LOGDIR"/${LGPFX}subscribe_cp_f61_*.log | grep -v DEBUG | wc -l`"
   totsubcp="${tot}"
 
-  if [ "${sarra_rs_version}" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
       countthem "`grep -aE "$all_events" "$LOGDIR"/${LGPFX}subscribe_ftp_f70_*.log | grep -v DEBUG | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
       all_events="directory ok:|downloaded ok:|filtered ok:|written from message ok:"
@@ -320,7 +320,7 @@ function countall {
   # successfully "worked" by the subscriber. Since 3.02.00, need awk to remove the size: ... rate: ... suffix.
   totsubq_uniq="${tot}"
 
-  if [ "${sarra_rs_version}" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
        countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}poll_sftp_f62_*.log | wc -l`"
        totpoll1="${tot}"
        totpoll_mirrored="`grep -a ', now saved' "$LOGDIR"/${LGPFX}poll_sftp_f6*_*.log | sort | awk ' { print $16 } '|tail -1`"
@@ -357,7 +357,7 @@ function countall {
 
   shimpostlog=${LOGDIR}/allshimposts.log
 
-  if [ "${sarra_rs_version}" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
        countthem "`grep -a 'flow posting message' $srposterlog | grep -v shim | wc -l`"
        totpost1="${tot}"
        grep -a '\[INFO\] shim published:' $srposterlog | grep shim >$shimpostlog
@@ -403,7 +403,7 @@ function countall {
   totshimpost=$((${totfileshimpost1}+${totlinkshimpost1}+${totdirshimpost1}))
 
 
-  if [ "${sarra_rs_version}" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
       countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}sarra_download_f20_*.log | wc -l`"
       totsarp="${tot}"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
@@ -423,7 +423,7 @@ function countall {
   rejectfilecount="`find ${SAMPLEDATA} -type f | grep reject | wc -l`"
 
 
-  if [ "${sarra_rs_version}" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
       staticfilecount=$((${staticfilecount}+${staticdircount}))
 
       countthem "`grep -a 'flow posting message' $LOGDIR/${LGPFX}cpost_pelle_dd1_f04_*.log | wc -l`"
@@ -465,7 +465,7 @@ function countall {
       totcpelle05_rl="${tot}"
   fi
 
-  if [ "${sarra_rs_version}" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
       countthem "`grep -a 'flow posting message' $LOGDIR/${LGPFX}cpump_xvan_f14_*.log | grep -v \"directory\" | wc -l`"
       totcvan14p="${tot}"
 
@@ -495,7 +495,7 @@ function countall {
       totcveille="${tot}"
   fi
 
-  if [ "${sarra_rs_version}" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
       countthem "`grep -aE \"after_work downloaded ok\" $LOGDIR/${LGPFX}subscribe_cdnld_f21_*.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
 	  countthem "`grep -aE 'after_work downloaded ok' $LOGDIR/${LGPFX}subscribe_cdnld_f21_*.log | wc -l`"
@@ -504,7 +504,7 @@ function countall {
   fi
   totcdnld="${tot}"
 
- if [ "${sarra_rs_version}" ]; then
+ if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
       countthem "`grep -a 'downloaded ok' $LOGDIR/${LGPFX}subscribe_cfile_f44_*.log | wc -l`"
       # zero byte files should not be counted.
       zerobytefilesxferred="`grep -a 'downloaded ok' $LOGDIR/${LGPFX}subscribe_cfile_f44_*.log | grep 'size: 0' | wc -l`"
