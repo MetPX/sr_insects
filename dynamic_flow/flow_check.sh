@@ -111,19 +111,19 @@ fi
 passedno=0
 tno=0
 
-if [[ "${totshovel2}" -gt "${totshovel1}" ]]; then
-   maxshovel=${totshovel2}
+if [[ "${totshovel2:-0}" -gt "${totshovel1:-0}" ]]; then
+   maxshovel=${totshovel2:-0}
 else 
-   maxshovel=${totshovel1}
+   maxshovel=${totshovel1:-0}
 fi
 printf "\n\tMaximum of the shovels is: ${maxshovel}\n\n"
 
 printf "\t\tTEST RESULTS\n\n"
 
-tot2shov=$(( ${totshovel1} + ${totshovel2} ))
-t4=$(( ${totfileamqp}*4 ))
-t5=$(( ${totsent}/2 ))
-t6=$(( ${totfileamqp}*2 ))
+tot2shov=$(( ${totshovel1:-0} + ${totshovel2:-0} ))
+t4=$(( ${totfileamqp:-0}*4 ))
+t5=$(( ${totsent:-0}/2 ))
+t6=$(( ${totfileamqp:-0}*2 ))
 
 echo
 echo "                 | dd.weather routing | announcing sample data, sarra downloading to ~/sarra_devdocroot"
@@ -148,7 +148,7 @@ calcres ${totfileamqp}   ${totsarp}    "${LGPFX}subscribe (totfileamqp)\t ${totf
     echo "                 | clean      routing | looking at files in downloaded_by_sub_amqp, creating linked/moved files from there"
     echo
 
-    onethird=$(( ${totfileamqp}/3 ))
+    onethird=$(( ${totfileamqp:-0}/3 ))
     echo "totfileamqp is: +${totfileamqp}+ ... one third is : +${onethird}+"
 
     calcres "${totcleanslinked}" "${onethird}" "${LGPFX}shovel_pclean_f90 slinks ${totcleanslinked} should be 1/3 of files received ${totfileamqp}"
@@ -163,20 +163,20 @@ calcres ${totfileamqp}   ${totsarp}    "${LGPFX}subscribe (totfileamqp)\t ${totf
     fi
          
 
-    expectedcleanpost=$(( ${totfileamqp}+${totcleanslinked}+${totcleanslinked}+${totcleanmoved} ))
+    expectedcleanpost=$(( ${totfileamqp:-0}+${totcleanslinked:-0}+${totcleanslinked:-0}+${totcleanmoved:-0} ))
 
-    calcres "${totcleanposted}" "${expectedcleanpost}" "${LGPFX}shovel_pclean_f90 posted ${totcleanposted} should equal files received ${expectedcleanpost}"
+    calcres "${totcleanposted:-0}" "${expectedcleanpost:-0}" "${LGPFX}shovel_pclean_f90 posted ${totcleanposted:-0} should equal files received ${expectedcleanpost:-0}"
 
-    t11=$((4*${totcleanhlinked}))
-    calcres "${totclean2unlinkhlinked}" "${t11}" "${LGPFX}shovel_pclean_f92 unlink hlinked ${totclean2unlinkhlinked} should be 4 times the files hlinked by pclean_f90 ${totcleanhlinked}"
-    t12=$((4*${totcleanmoved}))
-    calcres "${totclean2unlinkmoved}" "${t12}" "${LGPFX}shovel_pclean_f92 moved moved ${totclean2unlinkmoved} should be 4 times the files moved by pclean_f90 ${totcleanmoved}"
-    t13=$((4*${totcleanslinked}))
-    calcres "${totclean2unlinkslinked}" "${t13}" "${LGPFX}shovel_pclean_f92 unlink slinked ${totclean2unlinkslinked} should be 4 times the files slinked by pclean_f90 ${totcleanslinked}"
+    t11=$((4*${totcleanhlinked:-0}))
+    calcres "${totclean2unlinkhlinked:-0}" "${t11:-0}" "${LGPFX:-0}shovel_pclean_f92 unlink hlinked ${totclean2unlinkhlinked:-0} should be 4 times the files hlinked by pclean_f90 ${totcleanhlinked:-0}"
+    t12=$((4*${totcleanmoved:-0}))
+    calcres "${totclean2unlinkmoved:-0}" "${t12:-0}" "${LGPFX:-0}shovel_pclean_f92 moved moved ${totclean2unlinkmoved:-0} should be 4 times the files moved by pclean_f90 ${totcleanmoved:-0}"
+    t13=$((4*${totcleanslinked:-0}))
+    calcres "${totclean2unlinkslinked:-0}" "${t13:-0}" "${LGPFX:-0}shovel_pclean_f92 unlink slinked ${totclean2unlinkslinked:-0} should be 4 times the files slinked by pclean_f90 ${totcleanslinked:-0}"
     
-    t14=$((4*${totcleanposted}))
-    calcres "${totclean2unlinked}" "${t14}" "${LGPFX}shovel_pclean_f92 unlink ${totclean2unlinked} should be 4 times the files posted by pclean_f90 ${totcleanposted}"
-    printf "\n\tclean_f92 unlink breakdown: normal: %d moved: %d hlinks: %d slinks: %d\n" "${totclean2unlinknormal}" "${totclean2unlinkmoved}" "${totclean2unlinkhlinked}" "${totclean2slinked}"
+    t14=$((4*${totcleanposted:-0}))
+    calcres "${totclean2unlinked:-0}" "${t14:-0}" "${LGPFX:-0}shovel_pclean_f92 unlink ${totclean2unlinked:-0} should be 4 times the files posted by pclean_f90 ${totcleanposted:-0}"
+    printf "\n\tclean_f92 unlink breakdown: normal: %d moved: %d hlinks: %d slinks: %d\n" "${totclean2unlinknormal:-0}" "${totclean2unlinkmoved:-0}" "${totclean2unlinkhlinked:-0}" "${totclean2slinked:-0}"
 
 #fi
 
@@ -186,8 +186,8 @@ echo
 
 if [ ! "${V2_SKIP_KNOWN_BAD}" ]; then
    puf=9 # pclean_unlink_factor (how many files are created and unlinked per file downloaded.)
-   t8=$(( ${totfileamqp}*${puf} ))
-   calcres "${totremoved}"    "${t8}" "${LGPFX}shovel pclean_f92\t (${totremoved}) should have removed ${puf} times the number of files downloaded\t (${totfileamqp})"
+   t8=$(( ${totfileamqp:-0}*${puf:-0} ))
+   calcres "${totremoved:-0}"    "${t8:-0}" "${LGPFX}shovel pclean_f92\t (${totremoved}:-0) should have removed ${puf} times the number of files downloaded\t (${totfileamqp})"
 fi
 calcres "${totwatch}"   "${t4}"         "${LGPFX}watch\t\t (${totwatch}) should be 4 times subscribe amqp_f30\t\t  (${totfileamqp})"
 calcres "${totfileamqp}"   "${totwatchnormal}"         "amqp_f30 subscription (totfileamqp)\t\t (${totfileamqp}) should match totwatchnormal\t  (${totwatchnormal})"
@@ -209,8 +209,8 @@ calcres "${totwatchhlinked}" "${totwatchslinked}" "totwatchhlinked\t (${totwatch
 printf "\ntotwatchremoved should == totwatchnormal+totwatchslinked+totwatchhlinked+totwatchdirs\n"
 printf "so all the normal files go by (totwatchnormal), and then for each one, pclean_f90 either hlinks, slinks or renames it.\n"
 printf "then they should all be removed by pclean_f92. (moves generate a remove as well)\n\n"
-t10=$(( ${totwatchnormal}+${totwatchhlinked}+${totwatchslinked} ))
-calcres "${totwatchremoved}" "${t10}" "watchremoved \t\t (${totwatchremoved}) should match the above\t  (${t10})"
+t10=$(( ${totwatchnormal:-0}+${totwatchhlinked:-0}+${totwatchslinked:-0} ))
+calcres "${totwatchremoved:-0}" "${t10:-0}" "watchremoved \t\t (${totwatchremoved:-0}) should match the above\t  (${t10:-0})"
 
 
 #following is just wrong... 
@@ -269,14 +269,14 @@ echo
 
   calcres  ${totcpelle04r} ${totcpelle05r} "cpump both pelles (c shovel) should receive about the same number of messages (${totcpelle05r}) (${totcpelle04r})"
 
-  totc04recnrej=$(( ${totcpelle04r} - ${totcpelle04rej} )) 
-  calcres  ${totc04recnrej} ${totcpelle04p} "cpump pelle 04 (received - rejected) = published (${totcpelle04r} - ${totcpelle04rej}) = ${totc04recnrej} vs. ${totcpelle04p} "
+  totc04recnrej=$(( ${totcpelle04r:-0} - ${totcpelle04rej:-0} )) 
+  calcres  ${totc04recnrej:-0} ${totcpelle04p:-0} "cpump pelle 04 (received - rejected) = published (${totcpelle04r:-0} - ${totcpelle04rej:-0}) = ${totc04recnrej:-0} vs. ${totcpelle04p:-0} "
 
-  totc05recnrej=$(( ${totcpelle05r} - ${totcpelle05rej} )) 
-  calcres  ${totc05recnrej} ${totcpelle05p} "cpump pelle 05 (received - rejected) = published (${totcpelle05r} - ${totcpelle05rej}) = ${totc05recnrej} vs. ${totcpelle05p} "
+  totc05recnrej=$(( ${totcpelle05r:-0} - ${totcpelle05rej:-0} )) 
+  calcres  ${totc05recnrej:-0} ${totcpelle05p:-0} "cpump pelle 05 (received - rejected) = published (${totcpelle05r:-0} - ${totcpelle05rej:-0}) = ${totc05recnrej:-0} vs. ${totcpelle05p:-0} "
 
-  totcvan=$(( ${totcvan14p} + ${totcvan15p} ))
-  calcres  ${totcvan} ${totcdnld} "cdnld_f21 subscribe downloaded ($totcdnld) the same number of files that was published by both van_14 and van_15 ($totcvan)"
+  totcvan=$(( ${totcvan14p:-0} + ${totcvan15p:-0} ))
+  calcres  ${totcvan:-0} ${totcdnld:-0} "cdnld_f21 subscribe downloaded ($totcdnld) the same number of files that was published by both van_14 and van_15 ($totcvan)"
 if [ "${sarra_py_version:0:1}" == "3" ]; then
   calcres ${totcclean} ${totcvan} "${LGPFX}subscribe cclean_f91\t (${totcclean}) should have deleted as many files as went through van\t (${totcvan})"
 else
@@ -287,7 +287,7 @@ fi
 
   # once the v03 formats changed with fileOp and identity, the v2 sarrac isn't uptodate, will give false failures.
   if [ ! "${V2_SKIP_KNOWN_BAD}" ]; then
-    t5=$(( $totcveillefile / 2 ))
+    t5=$(( ${totcveillefile:-0} / 2 ))
     calcres  ${t5} ${totcdnld} "veille_f34 should post twice as many files (${totcveillefile}) as subscribe cdnld_f21 downloaded (${totcdnld})"
     calcres  ${t5} ${totcfile} "veille_f34 should post twice as many files ($totcveillefile) as subscribe cfile_f44 downloaded ($totcfile)"
   fi
@@ -295,12 +295,12 @@ fi
 fi
 
 zerowanted  "${messages_unacked}" "${maxshovel}" "broker unacknowledged messages"
-zerowanted  "${messages_ready}" "${maxshovel}" "broker messages ready to be consumed (queued but not consumed)"
+zerowanted  "${messages_ready:-1}" "${maxshovel:-1}" "broker messages ready to be consumed (queued but not consumed)"
 
 tallyres ${tno} ${passedno} "Overall ${flow_test_name} ${passedno} of ${tno} passed (sample size: $totsarra) !"
 results=$?
 
-if (("${missed_dispositions}">0)); then
+if (("${missed_dispositions:-0}">0)); then
    # PAS missed_dispositions means definite Sarra bug, very serious.
    echo "Please review $missedreport"
    results=1

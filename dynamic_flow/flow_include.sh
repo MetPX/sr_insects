@@ -4,9 +4,13 @@
 
 C_ALSO="`which sr_cpost`"
 
-if [ ! "${C_ALSO}" ]; then
+if [ "${SR_DEV_APPNAME}" != "sr3rs" ]; then
    C_ALSO="`which sr3_cpost`"
+else
+  export SR_DEV_APPNAME=sr3rs
+  C_ALSO="`which sr3rs_post`"
 fi
+
 
 # The directory we run the flow test scripts in...
 tstdir="`pwd`"
@@ -126,12 +130,12 @@ function zerowanted {
 
    tno=$((${tno}+1))
 
-   if [ "${2}" -eq 0 ]; then
+   if [ "${2:-0}" -eq 0 ]; then
       printf "test %2d FAILURE: no data! ${3}\n" ${tno}
       return
    fi
 
-   if [ "${1}" -gt 0 ]; then
+   if [ "${1:-0}" -gt 0 ]; then
       printf "test %2d FAILURE: ${3} ${1} out of ${2}\n" ${tno}
    else
       printf "test %2d success: zero ${3}\n" ${tno}
@@ -175,14 +179,19 @@ function sumlogshistory {
 
 function countall {
 
-  if [ "${sarra_py_version:0:1}" == "3" ]; then
+
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+       countthem "`grep -a 'flow posting message' "$LOGDIR"/sarra_download_f20*.log | wc -l`"
+  elif [ "${sarra_py_version:0:1}" == "3" ]; then
       countthem "`grep -a 'log after_post posted' "$LOGDIR"/sarra_download_f20*.log | wc -l`"
   else
       countthem "`grep -a '\[INFO\] post_log notice' "$LOGDIR"/${LGPFX}sarra*.log | wc -l`"
   fi
   totsarra="${tot}"
 
-  if [ "${sarra_py_version:0:1}" == "3" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+       countthem "`grep -a 'flow posting message' "$LOGDIR"/winnow_t00_f10_01.log | wc -l`"
+  elif [ "${sarra_py_version:0:1}" == "3" ]; then
        countthem "`grep -a 'log after_post posted' "$LOGDIR"/winnow_t00_f10_01.log | wc -l`"
   else
        countthem "`grep -a 'Ignored' "$LOGDIR"/sr_winnow_t00_f10_01.log | wc -l`"
@@ -190,14 +199,18 @@ function countall {
   totwin00ignored="${tot}"
 
 
-  if [ "${sarra_py_version:0:1}" == "3" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+       countthem "`grep -a 'flow posting message' "$LOGDIR"/winnow_t01_f10_01.log | wc -l`"
+  elif [ "${sarra_py_version:0:1}" == "3" ]; then
        countthem "`grep -a 'log after_post posted' "$LOGDIR"/winnow_t01_f10_01.log | wc -l`"
   else
        countthem "`grep -a 'Ignored' "$LOGDIR"/sr_winnow_t01_f10_01.log | wc -l`"
   fi
   totwin01ignored="${tot}"
 
-  if [ "${sarra_py_version:0:1}" == "3" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+       countthem "`grep -a 'flow posting message' "$LOGDIR"/shovel_t_dd1_f00_*.log | wc -l`"
+  elif [ "${sarra_py_version:0:1}" == "3" ]; then
        countthem "`grep -a 'log after_post posted' "$LOGDIR"/shovel_t_dd1_f00_*.log | wc -l`"
   else
        sumlogs msg_total $LOGDIR/sr_shovel_t_dd1_f00_*.log
@@ -205,7 +218,9 @@ function countall {
   totshovel1="${tot}"
 
 
-  if [ "${sarra_py_version:0:1}" == "3" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+       countthem "`grep -a 'flow posting message' "$LOGDIR"/shovel_t_dd2_f00_*.log | wc -l`"
+  elif [ "${sarra_py_version:0:1}" == "3" ]; then
        countthem "`grep -a 'log after_post posted' "$LOGDIR"/shovel_t_dd2_f00_*.log | wc -l`"
   else
        sumlogs msg_total $LOGDIR/sr_shovel_t_dd2_f00_*.log
@@ -226,7 +241,34 @@ function countall {
   countthem "`grep -a truncating "$LOGDIR"/${LGPFX}sarra_download_f20_*.log | grep -v DEBUG | wc -l`"
   totshortened="${tot}"
 
-  if [ "${sarra_py_version:0:1}" == "3" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+      countthem "`grep -a 'pclean_f90 after_accept symlinked' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
+      totcleanslinked=${tot}
+      countthem "`grep -a 'pclean_f90 after_accept hlinked' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
+      totcleanhlinked=${tot}
+      countthem "`grep -a 'pclean_f90 after_accept moved' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
+      totcleanmoved=${tot}
+      countthem "`grep -a 'after_accept file not in folder' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
+      totcleanmissed=${tot}
+      countthem "`grep -a 'log after_post posted' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
+      totcleanposted=${tot}
+
+      countthem "`grep -a 'clean_f92 after_accept unlink' "$LOGDIR"/${LGPFX}shovel_pclean_f92_*.log | wc -l`"
+      totclean2unlinked=${tot}
+
+      countthem "`grep -a 'clean_f92 after_accept unlink' "$LOGDIR"/${LGPFX}shovel_pclean_f92_*.log | grep -Ev '\.(moved|hlink|slink)' | wc -l`"
+      totclean2unlinknormal=${tot}
+
+      countthem "`grep -a 'clean_f92 after_accept unlink' "$LOGDIR"/${LGPFX}shovel_pclean_f92_*.log | grep -E '\.moved' | wc -l`"
+      totclean2unlinkmoved=${tot}
+
+      countthem "`grep -a 'clean_f92 after_accept unlink' "$LOGDIR"/${LGPFX}shovel_pclean_f92_*.log | grep -E '\.hlink' | wc -l`"
+      totclean2unlinkhlinked=${tot}
+
+      countthem "`grep -a 'clean_f92 after_accept unlink' "$LOGDIR"/${LGPFX}shovel_pclean_f92_*.log | grep -E '\.slink' | wc -l`"
+      totclean2unlinkslinked=${tot}
+
+  elif [ "${sarra_py_version:0:1}" == "3" ]; then
       countthem "`grep -a 'pclean_f90 after_accept symlinked' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
       totcleanslinked=${tot}
       countthem "`grep -a 'pclean_f90 after_accept hlinked' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
@@ -292,7 +334,29 @@ function countall {
       totremoved="0"
   fi
 
-  if [ "${sarra_py_version:0:1}" == "3" ]; then
+  # no rust conversion done after here 
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+      countthem "`grep -a 'log after_post posted' "$LOGDIR"/watch_f40_*.log | wc -l`"
+      totwatch=${tot}
+      countthem "`grep -aE 'log after_post posted.*\.moved' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev " remove " | grep -v "\'newname\': " | wc -l`"
+      totwatchmoved=${tot}
+      countthem "`grep -aE 'log after_post posted.* directory ' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev " remove " | wc -l`"
+      totwatchdir=${tot}
+      countthem "`grep -aE 'log after_post posted.*\.hlink' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev " remove " | wc -l`"
+      totwatchhlinked=${tot}
+      countthem "`grep -aE 'log after_post posted.*\.slink' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev " remove " | wc -l`"
+      totwatchslinked=${tot}
+      # rm's one per file renamed,    so totwatchmoved...
+      # one per file or link created.     + totwatchhlinked+totwatchslinked
+      # ... but renames will also have some normals? + totwatchnormal 
+      countthem "`grep -aE "log after_post posted.* remove " "$LOGDIR"/${LGPFX}watch_f40_*.log | grep " directory " | wc -l`"
+      totwatchrmdirs=${tot}
+      countthem "`grep -aE "log after_post posted.* remove " "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -v " directory " | wc -l`"
+      totwatchrmfiles=${tot}
+      totwatchremoved=$((${totwatchrmfiles}+${totwatchrmdirs}))
+
+      countthem "`grep -aE "log after_post posted.*" "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -avE 'remove|.slink|.hlink|.moved|directory' | wc -l`"
+  elif [ "${sarra_py_version:0:1}" == "3" ]; then
       countthem "`grep -a 'log after_post posted' "$LOGDIR"/watch_f40_*.log | wc -l`"
       totwatch=${tot}
       countthem "`grep -aE 'log after_post posted.*\.moved' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev " remove " | grep -v "\'newname\': " | wc -l`"
@@ -333,14 +397,32 @@ function countall {
   sumlogs msg_total $LOGDIR/${LGPFX}subscribe_amqp_f30_*.log
   totmsgamqp="${tot}"
 
-  if [ "${sarra_py_version:0:1}" == "3" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+      countthem "`grep -a 'after_work downloaded ok' "$LOGDIR"/subscribe_amqp_f30_*.log | wc -l`"
+  elif [ "${sarra_py_version:0:1}" == "3" ]; then
       countthem "`grep -a 'after_work downloaded ok' "$LOGDIR"/subscribe_amqp_f30_*.log | wc -l`"
   else
       countthem "`grep -a '\[INFO\] file_log downloaded to:' "$LOGDIR"/sr_subscribe_amqp_f30_*.log | wc -l`"
   fi
   totfileamqp="${tot}"
 
-  if [ "${sarra_py_version:0:1}" == "3" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+      countthem "`grep -a 'log after_post posted' "$LOGDIR"/sender_tsource2send_f50_*.log | wc -l`"
+      totsent="${tot}"
+      countthem "`grep -aE 'log after_post posted .*oldname.:' "$LOGDIR"/${LGPFX}sender_tsource2send_f50_*.log | wc -l`"
+      totsendmoved=${tot}
+      countthem "`grep -aE 'log after_post posted.*\.hlink' "$LOGDIR"/${LGPFX}sender_tsource2send_f50_*.log | grep -v '.sum.: .R,' | wc -l`"
+      totsendhlinked=${tot}
+      countthem "`grep -aE 'log after_post posted.*\.slink' "$LOGDIR"/${LGPFX}sender_tsource2send_f50_*.log | wc -l`"
+      totsendslinked=${tot}
+      countthem "`grep -aE "log after_post posted.*'remove'" "$LOGDIR"/${LGPFX}sender_tsource2send_f50_*.log | wc -l`"
+      totsendremoved=${tot}
+      countthem "`grep -aE "log after_post posted.*'directory'" "$LOGDIR"/${LGPFX}sender_tsource2send_f50_*.log | wc -l`"
+      totsendmkdir=${tot}
+
+      countthem "`grep -a "log after_post posted" "$LOGDIR"/${LGPFX}sender_tsource2send_f50_*.log | grep -avE 'rename|link|remove|\.moved|.sum.: .R,|directory'| wc -l`"
+      totsendnormal=${tot}
+  elif [ "${sarra_py_version:0:1}" == "3" ]; then
       countthem "`grep -a 'log after_post posted' "$LOGDIR"/sender_tsource2send_f50_*.log | wc -l`"
       totsent="${tot}"
       countthem "`grep -aE 'log after_post posted .*oldname.:' "$LOGDIR"/${LGPFX}sender_tsource2send_f50_*.log | wc -l`"
@@ -379,7 +461,9 @@ function countall {
 
   no_hardlink_events='downloaded to:|symlinked to|removed'
   all_events="hardlink|$no_hardlink_events"
-  if [ "${sarra_py_version:0:1}" == "3" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+      all_events="directory ok:|downloaded ok:|filtered ok:|linked ok:|removed ok:|written from message ok:"
+  elif [ "${sarra_py_version:0:1}" == "3" ]; then
       all_events="directory ok:|downloaded ok:|filtered ok:|linked ok:|removed ok:|written from message ok:"
   else
       no_hardlink_events='downloaded to:|symlinked to|removed'
@@ -395,7 +479,10 @@ function countall {
   totsubcp="${tot}"
 
   #countthem "`grep -aE "$no_hardlink_events" "$LOGDIR"/${LGPFX}subscribe_ftp_f70_*.log | grep -v DEBUG | wc -l`"
-  if [ "${sarra_py_version:0:1}" == "3" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+      all_events="directory ok|downloaded ok"
+      countthem "`grep -aE "$all_events" "$LOGDIR"/subscribe_ftp_f70_*.log | grep -v DEBUG | wc -l`"
+  elif [ "${sarra_py_version:0:1}" == "3" ]; then
       all_events="directory ok|downloaded ok"
       countthem "`grep -aE "$all_events" "$LOGDIR"/subscribe_ftp_f70_*.log | grep -v DEBUG | wc -l`"
   else
@@ -405,21 +492,30 @@ function countall {
   countthem "`grep -aE "$all_events" "$LOGDIR"/${LGPFX}subscribe_q_f71_*.log | grep -v DEBUG | wc -l`"
   totsubq="${tot}"
 
-  if [ "${sarra_py_version:0:1}" == "3" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+       countthem "`grep -a 'log after_post posted' "$LOGDIR"/poll_f62_*.log | wc -l`"
+  elif [ "${sarra_py_version:0:1}" == "3" ]; then
        countthem "`grep -a 'log after_post posted' "$LOGDIR"/poll_f62_*.log | wc -l`"
   else
        countthem "`grep -a '\[INFO\] post_log notice' "$LOGDIR"/sr_poll_f62_*.log | wc -l`"
   fi
   totpoll1="${tot}"
 
-  if [ "${sarra_py_version:0:1}" == "3" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+       countthem "`grep -a 'log after_post posted' $srposterlog | grep -v shim | wc -l`"
+  elif [ "${sarra_py_version:0:1}" == "3" ]; then
        countthem "`grep -a 'log after_post posted' $srposterlog | grep -v shim | wc -l`"
   else
        countthem "`grep -a '\[INFO\] post_log notice' $srposterlog | grep -v shim | wc -l`"
   fi
   totpost1="${tot}"
 
-  if [ "${sarra_py_version:0:1}" == "3" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+      countthem "`grep -a '\[INFO\] shim published:' $srposterlog | grep shim | wc -l`"
+      totshimpost1="${tot}"
+
+      countthem "`grep -a 'log after_post posted' "$LOGDIR"/sarra_download_f20_*.log | wc -l`"
+  elif [ "${sarra_py_version:0:1}" == "3" ]; then
       countthem "`grep -a '\[INFO\] shim published:' $srposterlog | grep shim | wc -l`"
       totshimpost1="${tot}"
 
@@ -449,7 +545,27 @@ function countall {
   countthem "`grep -a '\[INFO\] rejecting ' $LOGDIR/${LGPFX}cpump_pelle_dd2_f05_*.log | wc -l`"
   totcpelle05rej="${tot}"
 
-  if [ "${sarra_py_version:0:1}" == "3" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+      countthem "`grep -a '\[INFO\] cpump published:' $LOGDIR/${LGPFX}cpump_pelle_dd1_f04_*.log | wc -l`"
+      totcpelle04p="${tot}"
+
+      countthem "`grep -a '\[INFO\] cpump published:' $LOGDIR/${LGPFX}cpump_pelle_dd2_f05_*.log | wc -l`"
+      totcpelle05p="${tot}"
+
+      countthem "`grep -a '\[INFO\] cpump published:' $LOGDIR/${LGPFX}cpump_xvan_f14_*.log | wc -l`"
+      totcvan14p="${tot}"
+
+      countthem "`grep -a '\[INFO\] cpump published:' $LOGDIR/${LGPFX}cpump_xvan_f15_*.log | wc -l`"
+      totcvan15p="${tot}"
+
+      countthem "`grep -a '\[INFO\] cpost published:' $LOGDIR/${LGPFX}cpost_veille_f34_*.log | grep \"directory\" | wc -l`"
+      totcveilledir="${tot}"
+
+      countthem "`grep -a '\[INFO\] cpost published:' $LOGDIR/${LGPFX}cpost_veille_f34_*.log | grep -v \"directory\" | grep -v '\"size\":\"0\"' | wc -l`"
+      totcveillefile="${tot}"
+
+      countthem "`grep -a 'after_work downloaded ok' $LOGDIR/subscribe_cdnld_f21_*.log | wc -l`"
+  elif [ "${sarra_py_version:0:1}" == "3" ]; then
       countthem "`grep -a '\[INFO\] cpump published:' $LOGDIR/${LGPFX}cpump_pelle_dd1_f04_*.log | wc -l`"
       totcpelle04p="${tot}"
 
@@ -494,7 +610,12 @@ function countall {
   totcveille=$((${totcveillefile}+${totcveilledir}))
   totcdnld="${tot}"
 
-  if [ "${sarra_py_version:0:1}" == "3" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+      countthem "`grep -a 'after_work downloaded ok' $LOGDIR/subscribe_cfile_f44_*.log | wc -l`"
+      # zero byte files should not be counted.
+      zerobytefilesxferred="`grep 0--1 $LOGDIR/${LGPFX}subscribe_cfile_f44_*.log | wc -l`"
+      tot=$((${tot}-${zerobytefilesxferred}))
+  elif [ "${sarra_py_version:0:1}" == "3" ]; then
       countthem "`grep -a 'after_work downloaded ok' $LOGDIR/subscribe_cfile_f44_*.log | wc -l`"
       # zero byte files should not be counted.
       zerobytefilesxferred="`grep 0--1 $LOGDIR/${LGPFX}subscribe_cfile_f44_*.log | wc -l`"
@@ -505,7 +626,9 @@ function countall {
   totcfile="${tot}"
 
    
-  if [ "${sarra_py_version:0:1}" == "3" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+      countthem "`grep -a '\[INFO\] .* msg_delete: ' $LOGDIR/subscribe_cclean_*.log | wc -l`"
+  elif [ "${sarra_py_version:0:1}" == "3" ]; then
       countthem "`grep -a '\[INFO\] .* msg_delete: ' $LOGDIR/subscribe_cclean_*.log | wc -l`"
   else
       countthem "`grep -a '\[INFO\].*msg_delete: ' $LOGDIR/sr_subscribe_cclean_*.log | wc -l`"

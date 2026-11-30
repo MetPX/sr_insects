@@ -4,7 +4,7 @@
 
 C_ALSO="`which sr_cpost`"
 
-if [ ! "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+if [ "${SR_DEV_APPNAME}" != "sr3rs" ]; then
    C_ALSO="`which sr3_cpost`"
 else
   export SR_DEV_APPNAME=sr3rs

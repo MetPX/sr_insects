@@ -20,6 +20,9 @@ if [ ! "`grep several ~/.config/*/default.conf`" ]; then
    echo "Adding Several"
    echo "declare env several=3" >>~/.config/sarra/default.conf
    echo "declare env several=3" >>~/.config/sr3/default.conf
+   if [ "${SR_DEV_APPNAME}" != "sr3rs" ]; then
+        echo "declare env several=3" >>~/.config/sr3rs/default.conf
+   fi  
 fi
 
 testdocroot="$HOME/sarra_devdocroot"
@@ -27,7 +30,9 @@ testhost=localhost
 sftpuser=`whoami`
 flowsetuplog="$LOGDIR/flowsetup_f00.log"
 
-nohup bash -c "while true; do sr3 sanity; sleep 3; done" >>~/.cache/sr3/log/sr_sanity.log 2>&1  &
+if [ "${SR_DEV_APPNAME}" != "sr3rs" ]; then
+    nohup bash -c "while true; do sr3 sanity; sleep 3; done" >>~/.cache/sr3/log/sr_sanity.log 2>&1  &
+fi
 
 if [ -d $LOGDIR ]; then
     logs2remove=$(find "$LOGDIR" -iname "*.txt" -o -iname "*f[0-9][0-9]*.log")
@@ -99,6 +104,15 @@ if [ "${sarra_py_version:0:1}" == "3" ]; then
 fi
 
 
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+   mkdir -p ~/.config/sr3rs
+   cd ~/.config/sr3; tar -cf - * | (cd ../sr3rs; tar -xf - )
+   flow_configs="`echo ${flow_configs}`"
+   #cd ~/.config; cp sr3rs/cpost/shim_f61.conf sr3/cpost/veille_f34.conf
+fi
+
+
+
 passed_checks=0
 count_of_checks=0
 
@@ -107,7 +121,12 @@ count_of_checks=0
 # ensure users have exchanges:
 
 echo "Initializing with sr_audit... takes a minute or two"
-if [ "${sarra_py_version:0:1}" == "3" ]; then
+
+
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+   export SR_DEV_APPNAME=sr3rs
+   sr3rs --users declare
+elif [ "${sarra_py_version:0:1}" == "3" ]; then
     sr_action --users declare
 else
     if [ ! "$SARRA_LIB" ]; then
@@ -163,7 +182,11 @@ nbr_fail=0
 cd $testrundir
 
 echo "starting to post: `date +${SR_DATE_FMT}`"
-if [ "${sarra_py_version:0:1}" == "3" ]; then
+
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+   POST=sr3rs_post
+   CPOST=sr3rs_post
+elif [ "${sarra_py_version:0:1}" == "3" ]; then
    POST=sr3_post
    CPOST=sr3_cpost
    LGPFX=''
@@ -172,7 +195,7 @@ else
    CPOST=sr_cpost
    LGPFX='sr_'
 fi
-export POST CPOST LGPFX
+export POST CPOST LGPFX sarra_py_version
 
 echo "Starting flow_post on: $testdocroot, saving pid in .flowpostpid, using: POST=${POST}, CPOST=${CPOST}"
 ./flow_post.sh >$srposterlog 2>&1 &
@@ -203,7 +226,11 @@ if [ "$1" = "setup" ]; then
 fi
 
 
-if [ "${sarra_py_version:0:1}" == "3" ]; then
+
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+   sr3rs start
+   ret=$?
+elif [ "${sarra_py_version:0:1}" == "3" ]; then
     sr3 start
     ret=$?
 else
