@@ -3,7 +3,15 @@
 . ./flow_include.sh
 
 function swap_poll {
-   if [ "${sarra_py_version:0:1}" == "3" ]; then
+
+   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+      sr3rs stop poll/sftp_f62 poll/sftp_f63
+      mv ~/.config/sr3rs/poll/sftp_f62.conf ~/.config/sr3rs/poll_save.conf
+      cp ~/.config/sr3rs/poll/sftp_f63.conf ~/.config/sr3rs/poll/sftp_f62.conf
+      mv ~/.config/sr3rs/poll_save.conf ~/.config/sr3rs/poll/sftp_f63.conf
+      sr3rs start poll/sftp_f62 poll/sftp_f63
+
+   elif [ "${sarra_py_version:0:1}" == "3" ]; then
       echo "switching active poll config"
       sr3 stop poll/sftp_f62 poll/sftp_f63
       mv ~/.config/sr3/poll/sftp_f62.conf ~/.config/sr3/poll_save.conf
@@ -27,7 +35,46 @@ else
     mqpbroker=rabbitmq-server
 fi
 
-if [ "${sarra_py_version:0:1}" == "3" ]; then
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+
+	echo "stopping server"
+
+	sr3rs stop
+
+	sleep 10
+	echo "starting server"
+
+	sr3rs start
+
+	sleep 10
+	swap_poll 
+
+	echo "stopping server"
+
+	sr3rs stop
+
+	sleep 10
+	echo "starting server"
+
+	sr3rs start
+
+	sleep 10
+	swap_poll 
+
+	echo "stopping server"
+
+	sr3rs stop
+
+	swap_poll 
+	sleep 10
+
+	echo "starting server"
+
+	sr3rs start
+
+	swap_poll 
+
+elif [ "${sarra_py_version:0:1}" == "3" ]; then
 
 	echo "stopping server"
 
@@ -115,7 +162,7 @@ running=1
 count=0
 while [ $running -gt 0 ]; do
   # can have sr_post or sr3_post
-  running="`ps ax | grep -aE '(sr_post|sr3_post)' | grep t_dd | wc -l`"
+  running="`ps ax | grep -aE '(sr_post|sr3_post|sr3rs_post)' | grep t_dd | wc -l`"
   printf "Still posting... %d\n" $count
   count=$((${count}+1))
   sleep 10
