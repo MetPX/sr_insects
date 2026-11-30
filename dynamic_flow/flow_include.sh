@@ -227,11 +227,25 @@ function countall {
   fi
   totshovel2="${tot}"
 
-  countthem "`grep -a '\[INFO\] post_log notice' "$LOGDIR"/${LGPFX}winnow*.log | wc -l`"
-  totwin00post="${tot}"
-  countthem "`grep -a 'log after_post posted' "$LOGDIR"/${LGPFX}winnow*.log | wc -l`"
-  totwin01post="${tot}"
-
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+      countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}winnow*.log | wc -l`"
+      totwin00post="${tot}"
+      countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}winnow*.log | wc -l`"
+      totwin01post="${tot}"
+      countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}winnow*.log | wc -l`"
+      totwin00post="${tot}"
+      countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}winnow*.log | wc -l`"
+      totwin01post="${tot}"
+  else
+      countthem "`grep -a '\[INFO\] post_log notice' "$LOGDIR"/${LGPFX}winnow*.log | wc -l`"
+      totwin00post="${tot}"
+      countthem "`grep -a 'log after_post posted' "$LOGDIR"/${LGPFX}winnow*.log | wc -l`"
+      totwin01post="${tot}"
+      countthem "`grep -a '\[INFO\] post_log notice' "$LOGDIR"/${LGPFX}winnow*.log | wc -l`"
+      totwin00post="${tot}"
+      countthem "`grep -a 'log after_post posted' "$LOGDIR"/${LGPFX}winnow*.log | wc -l`"
+      totwin01post="${tot}"
+  fi
   totwinnow01=$((${totwin01post}+${totwin01ignored}))
   totwinnow00=$((${totwin00post}+${totwin00ignored}))
   totwinpost=$((${totwin00post}+${totwin01post}))
@@ -250,7 +264,7 @@ function countall {
       totcleanmoved=${tot}
       countthem "`grep -a 'after_accept file not in folder' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
       totcleanmissed=${tot}
-      countthem "`grep -a 'log after_post posted' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
+      countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
       totcleanposted=${tot}
 
       countthem "`grep -a 'clean_f92 after_accept unlink' "$LOGDIR"/${LGPFX}shovel_pclean_f92_*.log | wc -l`"
@@ -336,26 +350,26 @@ function countall {
 
   # no rust conversion done after here 
   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-      countthem "`grep -a 'log after_post posted' "$LOGDIR"/watch_f40_*.log | wc -l`"
+      countthem "`grep -a 'flow posting message' "$LOGDIR"/watch_f40_*.log | wc -l`"
       totwatch=${tot}
-      countthem "`grep -aE 'log after_post posted.*\.moved' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev " remove " | grep -v "\'newname\': " | wc -l`"
+      countthem "`grep -aE 'flow posting message.*\.moved' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev " remove " | grep -v "\'newname\': " | wc -l`"
       totwatchmoved=${tot}
-      countthem "`grep -aE 'log after_post posted.* directory ' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev " remove " | wc -l`"
+      countthem "`grep -aE 'flow posting message.* directory ' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev " remove " | wc -l`"
       totwatchdir=${tot}
-      countthem "`grep -aE 'log after_post posted.*\.hlink' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev " remove " | wc -l`"
+      countthem "`grep -aE 'flow posting message.*\.hlink' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev " remove " | wc -l`"
       totwatchhlinked=${tot}
-      countthem "`grep -aE 'log after_post posted.*\.slink' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev " remove " | wc -l`"
+      countthem "`grep -aE 'flow posting message.*\.slink' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev " remove " | wc -l`"
       totwatchslinked=${tot}
       # rm's one per file renamed,    so totwatchmoved...
       # one per file or link created.     + totwatchhlinked+totwatchslinked
       # ... but renames will also have some normals? + totwatchnormal 
-      countthem "`grep -aE "log after_post posted.* remove " "$LOGDIR"/${LGPFX}watch_f40_*.log | grep " directory " | wc -l`"
+      countthem "`grep -aE "flow posting message.* remove " "$LOGDIR"/${LGPFX}watch_f40_*.log | grep " directory " | wc -l`"
       totwatchrmdirs=${tot}
-      countthem "`grep -aE "log after_post posted.* remove " "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -v " directory " | wc -l`"
+      countthem "`grep -aE "flow posting message.* remove " "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -v " directory " | wc -l`"
       totwatchrmfiles=${tot}
       totwatchremoved=$((${totwatchrmfiles}+${totwatchrmdirs}))
 
-      countthem "`grep -aE "log after_post posted.*" "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -avE 'remove|.slink|.hlink|.moved|directory' | wc -l`"
+      countthem "`grep -aE "flow posting message" "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -avE 'remove|.slink|.hlink|.moved|directory' | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
       countthem "`grep -a 'log after_post posted' "$LOGDIR"/watch_f40_*.log | wc -l`"
       totwatch=${tot}
@@ -462,7 +476,7 @@ function countall {
   no_hardlink_events='downloaded to:|symlinked to|removed'
   all_events="hardlink|$no_hardlink_events"
   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-      all_events="directory ok:|downloaded ok:|filtered ok:|linked ok:|removed ok:|written from message ok:"
+      all_events='after_work (linked|directory|downloaded|removed|written from message) ok'
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
       all_events="directory ok:|downloaded ok:|filtered ok:|linked ok:|removed ok:|written from message ok:"
   else
@@ -493,7 +507,7 @@ function countall {
   totsubq="${tot}"
 
   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-       countthem "`grep -a 'log after_post posted' "$LOGDIR"/poll_f62_*.log | wc -l`"
+       countthem "`grep -a 'flow posting message' "$LOGDIR"/poll_f62_*.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
        countthem "`grep -a 'log after_post posted' "$LOGDIR"/poll_f62_*.log | wc -l`"
   else
@@ -502,7 +516,7 @@ function countall {
   totpoll1="${tot}"
 
   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-       countthem "`grep -a 'log after_post posted' $srposterlog | grep -v shim | wc -l`"
+       countthem "`grep -a 'flow posting message' $srposterlog | grep -v shim | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
        countthem "`grep -a 'log after_post posted' $srposterlog | grep -v shim | wc -l`"
   else
@@ -514,7 +528,7 @@ function countall {
       countthem "`grep -a '\[INFO\] shim published:' $srposterlog | grep shim | wc -l`"
       totshimpost1="${tot}"
 
-      countthem "`grep -a 'log after_post posted' "$LOGDIR"/sarra_download_f20_*.log | wc -l`"
+      countthem "`grep -a 'flow posting message' "$LOGDIR"/sarra_download_f20_*.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
       countthem "`grep -a '\[INFO\] shim published:' $srposterlog | grep shim | wc -l`"
       totshimpost1="${tot}"
@@ -546,22 +560,22 @@ function countall {
   totcpelle05rej="${tot}"
 
   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-      countthem "`grep -a '\[INFO\] cpump published:' $LOGDIR/${LGPFX}cpump_pelle_dd1_f04_*.log | wc -l`"
+      countthem "`grep -a 'log after_post posted' $LOGDIR/${LGPFX}cpump_pelle_dd1_f04_*.log | wc -l`"
       totcpelle04p="${tot}"
 
-      countthem "`grep -a '\[INFO\] cpump published:' $LOGDIR/${LGPFX}cpump_pelle_dd2_f05_*.log | wc -l`"
+      countthem "`grep -a 'log after_post posted' $LOGDIR/${LGPFX}cpump_pelle_dd2_f05_*.log | wc -l`"
       totcpelle05p="${tot}"
 
-      countthem "`grep -a '\[INFO\] cpump published:' $LOGDIR/${LGPFX}cpump_xvan_f14_*.log | wc -l`"
+      countthem "`grep -a 'log after_post posted' $LOGDIR/${LGPFX}cpump_xvan_f14_*.log | wc -l`"
       totcvan14p="${tot}"
 
-      countthem "`grep -a '\[INFO\] cpump published:' $LOGDIR/${LGPFX}cpump_xvan_f15_*.log | wc -l`"
+      countthem "`grep -a 'log after_post posted' $LOGDIR/${LGPFX}cpump_xvan_f15_*.log | wc -l`"
       totcvan15p="${tot}"
 
-      countthem "`grep -a '\[INFO\] cpost published:' $LOGDIR/${LGPFX}cpost_veille_f34_*.log | grep \"directory\" | wc -l`"
+      countthem "`grep -a 'log after_post posted' $LOGDIR/${LGPFX}cpost_veille_f34_*.log | grep \"directory\" | wc -l`"
       totcveilledir="${tot}"
 
-      countthem "`grep -a '\[INFO\] cpost published:' $LOGDIR/${LGPFX}cpost_veille_f34_*.log | grep -v \"directory\" | grep -v '\"size\":\"0\"' | wc -l`"
+      countthem "`grep -a 'log after_post posted' $LOGDIR/${LGPFX}cpost_veille_f34_*.log | grep -v \"directory\" | grep -v '\"size\":\"0\"' | wc -l`"
       totcveillefile="${tot}"
 
       countthem "`grep -a 'after_work downloaded ok' $LOGDIR/subscribe_cdnld_f21_*.log | wc -l`"
