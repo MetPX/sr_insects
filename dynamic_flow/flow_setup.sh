@@ -25,6 +25,7 @@ if [ ! "`grep several ~/.config/*/default.conf`" ]; then
    fi  
 fi
 
+testrundir=`pwd`
 testdocroot="$HOME/sarra_devdocroot"
 testhost=localhost
 sftpuser=`whoami`
@@ -108,7 +109,12 @@ if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
    mkdir -p ~/.config/sr3rs
    cd ~/.config/sr3; tar -cf - * | (cd ../sr3rs; tar -xf - )
    flow_configs="`echo ${flow_configs}`"
-   #cd ~/.config; cp sr3rs/cpost/shim_f61.conf sr3/cpost/veille_f34.conf
+   #cd ~5/.config; cp sr3rs/cpost/shim_f61.conf sr3/cpost/veille_f34.conf
+
+   for c in "${flow_configs} ${flow_includes}"; do
+       echo rm ${HOME}/.config/sr3/${c}
+       rm ${HOME}/.config/sr3/${c}
+   done
 fi
 
 
@@ -145,8 +151,6 @@ if [ "$1" = "declare" ]; then
    exit 0
 fi
 
-testrundir="`pwd`"
-
 echo "Starting trivial http server on: $testdocroot, saving pid in .httpserverpid"
 cd $testdocroot
 $testrundir/../trivialserver.py >>$trivialhttplog 2>&1 &
@@ -175,6 +179,7 @@ else
    passed_checks=$((${passed_checks}+1))
 fi
 count_of_checks=$((${count_of_checks}+1))
+
 
 nbr_test=0
 nbr_fail=0

@@ -165,7 +165,7 @@ calcres ${totfileamqp}   ${totsarp}    "${LGPFX}subscribe (totfileamqp)\t ${totf
 
     expectedcleanpost=$(( ${totfileamqp:-0}+${totcleanslinked:-0}+${totcleanslinked:-0}+${totcleanmoved:-0} ))
 
-    calcres "${totcleanposted:-0}" "${expectedcleanpost:-0}" "${LGPFX}shovel_pclean_f90 posted ${totcleanposted:-0} should equal files received ${expectedcleanpost:-0}"
+    calcres "${totcleanposted:-0}" "${expectedcleanpost:-0}" "${LGPFX}shovel_pclean_f90 posted ${totcleanposted} should equal files received ${expectedcleanpost}"
 
     t11=$((4*${totcleanhlinked:-0}))
     calcres "${totclean2unlinkhlinked:-0}" "${t11:-0}" "${LGPFX:-0}shovel_pclean_f92 unlink hlinked ${totclean2unlinkhlinked:-0} should be 4 times the files hlinked by pclean_f90 ${totcleanhlinked:-0}"
@@ -187,7 +187,7 @@ echo
 if [ ! "${V2_SKIP_KNOWN_BAD}" ]; then
    puf=9 # pclean_unlink_factor (how many files are created and unlinked per file downloaded.)
    t8=$(( ${totfileamqp:-0}*${puf:-0} ))
-   calcres "${totremoved:-0}"    "${t8:-0}" "${LGPFX}shovel pclean_f92\t (${totremoved}:-0) should have removed ${puf} times the number of files downloaded\t (${totfileamqp})"
+   calcres "${totremoved:-0}"    "${t8:-0}" "${LGPFX}shovel pclean_f92\t (${totremoved:-0}) should have removed ${puf} times the number of files downloaded\t (${totfileamqp})"
 fi
 calcres "${totwatch}"   "${t4}"         "${LGPFX}watch\t\t (${totwatch}) should be 4 times subscribe amqp_f30\t\t  (${totfileamqp})"
 calcres "${totfileamqp}"   "${totwatchnormal}"         "amqp_f30 subscription (totfileamqp)\t\t (${totfileamqp}) should match totwatchnormal\t  (${totwatchnormal})"

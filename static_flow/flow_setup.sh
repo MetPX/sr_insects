@@ -93,6 +93,11 @@ if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
    cd ~/.config/sr3; tar -cf - * | (cd ../sr3rs; tar -xf - )
    flow_configs="`echo ${flow_configs}`" 
    #cd ~/.config; cp sr3rs/cpost/shim_f61.conf sr3/cpost/veille_f34.conf
+
+   for c in ${flow_configs}; do
+       echo rm ${HOME}/.config/sr3/${c}
+       rm ${HOME}/.config/sr3/${c}
+   done
 fi
 
 if [ "$1" == "config" ]; then

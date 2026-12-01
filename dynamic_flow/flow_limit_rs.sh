@@ -16,7 +16,7 @@ printf "Initial ${flow_test_name} sr3rs sample building sample size ${totsarra} 
 
 while [ "${totsarra}" == 0 ]; do
    sleep 10
-   countthem "`grep -a "log after_post posted" "$LOGDIR"/sarra_download_f20_*.log | wc -l`"
+   countthem "`grep -a "flow posting message" "$LOGDIR"/sarra_download_f20_*.log | wc -l`"
    totsarra="${tot}"
    printf "Waiting to start...\n"
 done
