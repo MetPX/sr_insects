@@ -256,40 +256,40 @@ function countall {
   totshortened="${tot}"
 
   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-      countthem "`grep -a 'pclean_f90 after_accept symlinked' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
+      countthem "`grep -a 'pclean_f90 symlinked' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
       totcleanslinked=${tot}
-      countthem "`grep -a 'pclean_f90 after_accept hlinked' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
+      countthem "`grep -a 'pclean_f90 hlinked' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
       totcleanhlinked=${tot}
-      countthem "`grep -a 'pclean_f90 after_accept moved' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
+      countthem "`grep -a 'pclean_f90 moved' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
       totcleanmoved=${tot}
-      countthem "`grep -a 'after_accept file not in folder' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
+      countthem "`grep -a 'pclean_f90 file not in folder' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
       totcleanmissed=${tot}
       countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
       totcleanposted=${tot}
 
-      countthem "`grep -a 'clean_f92 after_accept unlink' "$LOGDIR"/${LGPFX}shovel_pclean_f92_*.log | wc -l`"
+      countthem "`grep -a 'pclean_f92 unlinked ' "$LOGDIR"/${LGPFX}shovel_pclean_f92_*.log | wc -l`"
       totclean2unlinked=${tot}
 
-      countthem "`grep -a 'clean_f92 after_accept unlink' "$LOGDIR"/${LGPFX}shovel_pclean_f92_*.log | grep -Ev '\.(moved|hlink|slink)' | wc -l`"
+      countthem "`grep -a 'pclean_f92 unlinked ' "$LOGDIR"/${LGPFX}shovel_pclean_f92_*.log | grep -Ev '\.(moved|hlink|slink)' | wc -l`"
       totclean2unlinknormal=${tot}
 
-      countthem "`grep -a 'clean_f92 after_accept unlink' "$LOGDIR"/${LGPFX}shovel_pclean_f92_*.log | grep -E '\.moved' | wc -l`"
+      countthem "`grep -a 'pclean_f92 unlinked ' "$LOGDIR"/${LGPFX}shovel_pclean_f92_*.log | grep -E '\.moved' | wc -l`"
       totclean2unlinkmoved=${tot}
 
-      countthem "`grep -a 'clean_f92 after_accept unlink' "$LOGDIR"/${LGPFX}shovel_pclean_f92_*.log | grep -E '\.hlink' | wc -l`"
+      countthem "`grep -a 'pclean_f92 unlinked ' "$LOGDIR"/${LGPFX}shovel_pclean_f92_*.log | grep -E '\.hlink' | wc -l`"
       totclean2unlinkhlinked=${tot}
 
-      countthem "`grep -a 'clean_f92 after_accept unlink' "$LOGDIR"/${LGPFX}shovel_pclean_f92_*.log | grep -E '\.slink' | wc -l`"
+      countthem "`grep -a 'pclean_f92 unlinked ' "$LOGDIR"/${LGPFX}shovel_pclean_f92_*.log | grep -E '\.slink' | wc -l`"
       totclean2unlinkslinked=${tot}
 
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
-      countthem "`grep -a 'pclean_f90 after_accept symlinked' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
+      countthem "`grep -a 'pclean_f90 symlinked' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
       totcleanslinked=${tot}
-      countthem "`grep -a 'pclean_f90 after_accept hlinked' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
+      countthem "`grep -a 'pclean_f90 hlinked' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
       totcleanhlinked=${tot}
-      countthem "`grep -a 'pclean_f90 after_accept moved' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
+      countthem "`grep -a 'pclean_f90 moved' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
       totcleanmoved=${tot}
-      countthem "`grep -a 'after_accept file not in folder' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
+      countthem "`grep -a 'pclean_f90 file not in folder' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
       totcleanmissed=${tot}
       countthem "`grep -a 'log after_post posted' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
       totcleanposted=${tot}

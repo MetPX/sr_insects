@@ -168,14 +168,14 @@ calcres ${totfileamqp}   ${totsarp}    "${LGPFX}subscribe (totfileamqp)\t ${totf
     calcres "${totcleanposted:-0}" "${expectedcleanpost:-0}" "${LGPFX}shovel_pclean_f90 posted ${totcleanposted} should equal files received ${expectedcleanpost}"
 
     t11=$((4*${totcleanhlinked:-0}))
-    calcres "${totclean2unlinkhlinked:-0}" "${t11:-0}" "${LGPFX:-0}shovel_pclean_f92 unlink hlinked ${totclean2unlinkhlinked:-0} should be 4 times the files hlinked by pclean_f90 ${totcleanhlinked:-0}"
+    calcres "${totclean2unlinkhlinked:-0}" "${t11:-0}" "${LGPFX}shovel_pclean_f92 unlink hlinked ${totclean2unlinkhlinked:-0} should be 4 times the files hlinked by pclean_f90 ${totcleanhlinked:-0}"
     t12=$((4*${totcleanmoved:-0}))
-    calcres "${totclean2unlinkmoved:-0}" "${t12:-0}" "${LGPFX:-0}shovel_pclean_f92 moved moved ${totclean2unlinkmoved:-0} should be 4 times the files moved by pclean_f90 ${totcleanmoved:-0}"
+    calcres "${totclean2unlinkmoved:-0}" "${t12:-0}" "${LGPFX}shovel_pclean_f92 moved moved ${totclean2unlinkmoved:-0} should be 4 times the files moved by pclean_f90 ${totcleanmoved:-0}"
     t13=$((4*${totcleanslinked:-0}))
-    calcres "${totclean2unlinkslinked:-0}" "${t13:-0}" "${LGPFX:-0}shovel_pclean_f92 unlink slinked ${totclean2unlinkslinked:-0} should be 4 times the files slinked by pclean_f90 ${totcleanslinked:-0}"
+    calcres "${totclean2unlinkslinked:-0}" "${t13:-0}" "${LGPFX}shovel_pclean_f92 unlink slinked ${totclean2unlinkslinked:-0} should be 4 times the files slinked by pclean_f90 ${totcleanslinked:-0}"
     
     t14=$((4*${totcleanposted:-0}))
-    calcres "${totclean2unlinked:-0}" "${t14:-0}" "${LGPFX:-0}shovel_pclean_f92 unlink ${totclean2unlinked:-0} should be 4 times the files posted by pclean_f90 ${totcleanposted:-0}"
+    calcres "${totclean2unlinked:-0}" "${t14:-0}" "${LGPFX}shovel_pclean_f92 unlink ${totclean2unlinked:-0} should be 4 times the files posted by pclean_f90 ${totcleanposted:-0}"
     printf "\n\tclean_f92 unlink breakdown: normal: %d moved: %d hlinks: %d slinks: %d\n" "${totclean2unlinknormal:-0}" "${totclean2unlinkmoved:-0}" "${totclean2unlinkhlinked:-0}" "${totclean2slinked:-0}"
 
 #fi
