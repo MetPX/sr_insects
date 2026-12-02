@@ -189,7 +189,7 @@ function countall {
        countthem "`grep -a 'flow posting message' "$LOGDIR"/post_t_dd2_f00_*.log | wc -l`"
        totshovel2="${tot}"
 
-       countthem "`grep -a '::log rejected: a file' "$LOGDIR"/post_t_dd2_f00_*.log | wc -l`"
+       countthem "`grep -a '::log::after_accept rejected: a file' "$LOGDIR"/post_t_dd2_f00_*.log | wc -l`"
        totshovel2rej="${tot}"
 
        #countthem "`grep -a after_work\ rejected  "$LOGHOSTDIR"/${LGPFX}sarra_download_f20_*.log | grep -v DEBUG | wc -l`"

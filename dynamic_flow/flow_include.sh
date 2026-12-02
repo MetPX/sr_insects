@@ -228,22 +228,19 @@ function countall {
   totshovel2="${tot}"
 
   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-      countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}winnow*.log | wc -l`"
+      countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}winnow_t00*.log | wc -l`"
       totwin00post="${tot}"
-      countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}winnow*.log | wc -l`"
+      countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}winnow_t01*.log | wc -l`"
       totwin01post="${tot}"
-      countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}winnow*.log | wc -l`"
+  elif [ "${sarra_py_version:0:1}" == "3" ]; then
+      countthem "`grep -a 'log after_post notice' "$LOGDIR"/${LGPFX}winnow_t00*.log | wc -l`"
       totwin00post="${tot}"
-      countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}winnow*.log | wc -l`"
+      countthem "`grep -a 'log after_post posted' "$LOGDIR"/${LGPFX}winnow_t00*.log | wc -l`"
       totwin01post="${tot}"
   else
-      countthem "`grep -a '\[INFO\] post_log notice' "$LOGDIR"/${LGPFX}winnow*.log | wc -l`"
+      countthem "`grep -a '\[INFO\] post_log notice' "$LOGDIR"/${LGPFX}winnow_t00*.log | wc -l`"
       totwin00post="${tot}"
-      countthem "`grep -a 'log after_post posted' "$LOGDIR"/${LGPFX}winnow*.log | wc -l`"
-      totwin01post="${tot}"
-      countthem "`grep -a '\[INFO\] post_log notice' "$LOGDIR"/${LGPFX}winnow*.log | wc -l`"
-      totwin00post="${tot}"
-      countthem "`grep -a 'log after_post posted' "$LOGDIR"/${LGPFX}winnow*.log | wc -l`"
+      countthem "`grep -a '\[INFO\] post_log notice' "$LOGDIR"/${LGPFX}winnow_t01*.log | wc -l`"
       totwin01post="${tot}"
   fi
   totwinnow01=$((${totwin01post}+${totwin01ignored}))
