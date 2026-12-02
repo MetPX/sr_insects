@@ -82,7 +82,6 @@ if [ "$1" != "skipconfig" ]; then
         done
      fi
      for c in ${flow_configs}; do
-	 echo rm ${HOME}/.config/sarra/${c}
 	 rm ${HOME}/.config/sarra/${c}
      done
    fi
@@ -95,7 +94,6 @@ if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
    #cd ~/.config; cp sr3rs/cpost/shim_f61.conf sr3/cpost/veille_f34.conf
 
    for c in ${flow_configs}; do
-       echo rm ${HOME}/.config/sr3/${c}
        rm ${HOME}/.config/sr3/${c}
    done
 fi
@@ -115,7 +113,7 @@ count_of_checks=0
 
 echo "Initializing with sr_audit... takes a minute or two"
 
-if [ ${SR_DEV_APPNAME}" == "sr3rs" ]; then
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
    export SR_DEV_APPNAME=sr3rs
    sr3rs --users declare
 elif [ "${sarra_py_version:0:1}" == "3" ]; then
