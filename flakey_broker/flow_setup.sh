@@ -21,7 +21,9 @@ testhost=localhost
 sftpuser=`whoami`
 flowsetuplog="$LOGDIR/flowsetup_f00.log"
 
-sudo bash -c "echo priming sudo before start"
+if [[ "`basename $testrundir`" == "flakey_broker" ]]; then
+    sudo bash -c "echo priming sudo before start"
+fi
 
 if [ "${SR_DEV_APPNAME}" != "sr3rs" ]; then
     nohup bash -c "while true; do sr3 sanity; sleep 3; done" >>~/.cache/sr3/log/sr_sanity.log 2>&1  &
