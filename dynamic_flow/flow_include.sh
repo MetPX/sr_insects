@@ -543,7 +543,7 @@ function countall {
      return
   fi
 
-  countthem "`awk  'BEGIN { t=0; } /subscribe GATHER:/ { t+=$6;} END { print t; };' $LOGDIR/${LGPFX}cpump_pelle_dd2_f04_*.log`"
+  countthem "`awk  'BEGIN { t=0; } /subscribe GATHER:/ { t+=$6;} END { print t; };' $LOGDIR/${LGPFX}cpump_pelle_dd1_f04_*.log`"
   totcpelle04r="${tot}"
 
   countthem "`grep -a 'after_accept rejected: ' $LOGDIR/${LGPFX}cpump_pelle_dd1_f04_*.log | wc -l`"
