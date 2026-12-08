@@ -190,7 +190,7 @@ function countall {
   totsarra="${tot}"
 
   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-       countthem "`grep -a 'flow posting message' "$LOGDIR"/winnow_t00_f10_01.log | wc -l`"
+       countthem "`grep -a 'after_accept rejected: ' "$LOGDIR"/winnow_t00_f10_01.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
        countthem "`grep -a ' after_accept rejected: ' "$LOGDIR"/winnow_t00_f10_01.log | wc -l`"
   else
@@ -200,7 +200,7 @@ function countall {
 
 
   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-       countthem "`grep -a ' after_accept rejected: ' "$LOGDIR"/winnow_t01_f10_01.log | wc -l`"
+       countthem "`grep -a 'after_accept rejected: ' "$LOGDIR"/winnow_t01_f10_01.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
        countthem "`grep -a 'log after_accept rejected:' "$LOGDIR"/winnow_t01_f10_01.log | wc -l`"
   else
