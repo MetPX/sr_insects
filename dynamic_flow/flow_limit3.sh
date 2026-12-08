@@ -121,6 +121,14 @@ sleep 10
    done
    echo "No messages left in queues..."
 
+   rem_files="`find "${httpdocroot}/downloaded_by_sub_amqp" -type f -o -type l 2>/dev/null | grep -E '\.(slink|hlink|moved)$' | wc -l`"
+   while [ "${rem_files:-0}" -gt 0 ]; do
+        printf "Still %4s test files in downloaded_by_sub_amqp being cleaned up, waiting...\n" "$rem_files"
+        sleep 10
+       rem_files="`find "${httpdocroot}/downloaded_by_sub_amqp" -type f -o -type l 2>/dev/null | grep -E '\.(slink|hlink|moved)$' | wc -l`"
+   done
+   echo "All test files in downloaded_by_sub_amqp cleaned up..."
+
 #fi
 
 #need_to_wait="`grep heartbeat config/*/*.conf| awk ' BEGIN { h=0; } { if ( $2 > h ) h=$2;  } END { print h*2; }; '`"

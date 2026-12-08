@@ -192,7 +192,7 @@ function countall {
   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
        countthem "`grep -a 'flow posting message' "$LOGDIR"/winnow_t00_f10_01.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
-       countthem "`grep -a 'log after_post posted' "$LOGDIR"/winnow_t00_f10_01.log | wc -l`"
+       countthem "`grep -a ' after_accept rejected: ' "$LOGDIR"/winnow_t00_f10_01.log | wc -l`"
   else
        countthem "`grep -a 'Ignored' "$LOGDIR"/sr_winnow_t00_f10_01.log | wc -l`"
   fi
@@ -200,9 +200,9 @@ function countall {
 
 
   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-       countthem "`grep -a 'flow posting message' "$LOGDIR"/winnow_t01_f10_01.log | wc -l`"
+       countthem "`grep -a ' after_accept rejected: ' "$LOGDIR"/winnow_t01_f10_01.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
-       countthem "`grep -a 'log after_post posted' "$LOGDIR"/winnow_t01_f10_01.log | wc -l`"
+       countthem "`grep -a 'log after_accept rejected:' "$LOGDIR"/winnow_t01_f10_01.log | wc -l`"
   else
        countthem "`grep -a 'Ignored' "$LOGDIR"/sr_winnow_t01_f10_01.log | wc -l`"
   fi
@@ -233,9 +233,9 @@ function countall {
       countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}winnow_t01*.log | wc -l`"
       totwin01post="${tot}"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
-      countthem "`grep -a 'log after_post notice' "$LOGDIR"/${LGPFX}winnow_t00*.log | wc -l`"
-      totwin00post="${tot}"
       countthem "`grep -a 'log after_post posted' "$LOGDIR"/${LGPFX}winnow_t00*.log | wc -l`"
+      totwin00post="${tot}"
+      countthem "`grep -a 'log after_post posted' "$LOGDIR"/${LGPFX}winnow_t01*.log | wc -l`"
       totwin01post="${tot}"
   else
       countthem "`grep -a '\[INFO\] post_log notice' "$LOGDIR"/${LGPFX}winnow_t00*.log | wc -l`"
@@ -280,11 +280,11 @@ function countall {
       totclean2unlinkslinked=${tot}
 
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
-      countthem "`grep -a 'pclean_f90 symlinked' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
+      countthem "`grep -a 'pclean_f90 after_accept symlinked' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
       totcleanslinked=${tot}
-      countthem "`grep -a 'pclean_f90 hlinked' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
+      countthem "`grep -a 'pclean_f90 after_accept hlinked' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
       totcleanhlinked=${tot}
-      countthem "`grep -a 'pclean_f90 moved' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
+      countthem "`grep -a 'pclean_f90 after_accept moved' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
       totcleanmoved=${tot}
       countthem "`grep -a 'pclean_f90 file not in folder' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
       totcleanmissed=${tot}
@@ -543,17 +543,33 @@ function countall {
      return
   fi
 
-  countthem "`awk  'BEGIN { t=0; } /subscribe GATHER:/ { t+=$6;} END { print t; };' $LOGDIR/${LGPFX}cpump_pelle_dd1_f04_*.log`"
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+      countthem "`awk  'BEGIN { t=0; } /subscribe GATHER:/ { t+=$6;} END { print t; };' $LOGDIR/${LGPFX}cpump_pelle_dd1_f04_*.log`"
+  else
+      countthem "`grep -a ' \[INFO\] received: ' $LOGDIR/${LGPFX}cpump_pelle_dd1_f04_*.log | wc -l`"
+  fi
   totcpelle04r="${tot}"
 
-  countthem "`grep -a 'after_accept rejected: ' $LOGDIR/${LGPFX}cpump_pelle_dd1_f04_*.log | wc -l`"
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+      countthem "`grep -a 'after_accept rejected: ' $LOGDIR/${LGPFX}cpump_pelle_dd1_f04_*.log | wc -l`"
+  else
+      countthem "`grep -a '\[INFO\] rejecting pattern: ' $LOGDIR/${LGPFX}cpump_pelle_dd1_f04_*.log | wc -l`"
+  fi 
   totcpelle04rej="${tot}"
 
 
-  countthem "`awk  'BEGIN { t=0; } /subscribe GATHER:/ { t+=$6;} END { print t; };' $LOGDIR/${LGPFX}cpump_pelle_dd2_f05_*.log`"
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+      countthem "`awk  'BEGIN { t=0; } /subscribe GATHER:/ { t+=$6;} END { print t; };' $LOGDIR/${LGPFX}cpump_pelle_dd2_f05_*.log`"
+  else
+      countthem "`grep -a ' \[INFO\] received: ' $LOGDIR/${LGPFX}cpump_pelle_dd2_f05_*.log | wc -l`"
+  fi
   totcpelle05r="${tot}"
 
-  countthem "`grep -a 'after_accept rejected: ' $LOGDIR/${LGPFX}cpump_pelle_dd2_f05_*.log | wc -l`"
+  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+      countthem "`grep -a 'after_accept rejected: ' $LOGDIR/${LGPFX}cpump_pelle_dd2_f05_*.log | wc -l`"
+  else
+      countthem "`grep -a '\[INFO\] rejecting pattern: ' $LOGDIR/${LGPFX}cpump_pelle_dd2_f05_*.log | wc -l`"
+  fi 
   totcpelle05rej="${tot}"
 
   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then

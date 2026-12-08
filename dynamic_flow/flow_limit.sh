@@ -9,10 +9,10 @@ else
 fi
 
 if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-   ./flow_limit_rs.sh $smin
+   . ./flow_limit_rs.sh $smin
    exit
 elif [ "${sarra_py_version:0:1}" == "3" ]; then
-   ./flow_limit3.sh $smin
+   . ./flow_limit3.sh $smin
    exit
 fi
 
