@@ -266,7 +266,12 @@ calcres "${totsubcp}" "${totsent}"    "${LGPFX}subscribe cp_f61\t (${totsubcp}) 
 echo
 echo "                 | poll       routing | polling the sent_by_tsource2send/ directory with sftp "
 echo
-t7=$((${totsendall}-${totsendremoved}))
+
+if [ "${SR_DEV_APPNAME}" = "sr3rs" ]; then
+    t7=$((${totsendall} - ${totsendremoved} - ${totsendhlinked} ))
+else
+    t7=$((${totsendall} - ${totsendremoved} ))
+fi
 calcres "${totpoll1}" "${t7}"         "tot ${LGPFX}poll 1 f62\t (${totpoll1}) should as many as were sent (minus removes) ${LGPFX}sender\t (${t7})"
 
 
