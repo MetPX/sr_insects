@@ -349,13 +349,13 @@ function countall {
   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
       countthem "`grep -a 'flow posting message' "$LOGDIR"/watch_f40_*.log | wc -l`"
       totwatch=${tot}
-      countthem "`grep -aE 'flow posting message.*\.moved' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev " remove " | grep -v "\'newname\': " | wc -l`"
+      countthem "`grep -aE 'flow posting message.*\.moved' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev \"remove\" | wc -l`"
       totwatchmoved=${tot}
-      countthem "`grep -aE 'flow posting message.*\"directory\"' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev " remove " | wc -l`"
+      countthem "`grep -aE 'flow posting message.*\"directory\"' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev \"remove\" | wc -l`"
       totwatchdir=${tot}
-      countthem "`grep -aE 'flow posting message.*\.hlink' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev " remove " | wc -l`"
+      countthem "`grep -aE 'flow posting message.*\.hlink' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev \"remove\" | wc -l`"
       totwatchhlinked=${tot}
-      countthem "`grep -aE 'flow posting message.*\"link\"' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev " remove " | wc -l`"
+      countthem "`grep -aE 'flow posting message.*\"link\"' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev \"remove\" | wc -l`"
       totwatchslinked=${tot}
       # rm's one per file renamed,    so totwatchmoved...
       # one per file or link created.     + totwatchhlinked+totwatchslinked
@@ -473,7 +473,7 @@ function countall {
   no_hardlink_events='downloaded to:|symlinked to|removed'
   all_events="hardlink|$no_hardlink_events"
   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-      all_events='after_work (linked|directory|downloaded|removed|written from message) ok'
+      all_events='after_work (shovelled|linked|directory|downloaded|removed|written from message) ok'
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
       all_events="directory ok:|downloaded ok:|filtered ok:|linked ok:|removed ok:|written from message ok:"
   else
@@ -491,7 +491,7 @@ function countall {
 
   #countthem "`grep -aE "$no_hardlink_events" "$LOGDIR"/${LGPFX}subscribe_ftp_f70_*.log | grep -v DEBUG | wc -l`"
   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-      all_events="directory ok|downloaded ok"
+      all_events="after_work (directory|downloaded|linked) ok"
       countthem "`grep -aE "$all_events" "$LOGDIR"/subscribe_ftp_f70_*.log | grep -v DEBUG | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
       all_events="directory ok|downloaded ok"
@@ -522,7 +522,7 @@ function countall {
   totpost1="${tot}"
 
   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-      countthem "`grep -a '\[INFO\] shim published:' $srposterlog | grep shim | wc -l`"
+      countthem "`grep -a '\[INFO\] shim published:' $srposterlog | grep shim | grep -v directory | wc -l`"
       totshimpost1="${tot}"
 
       countthem "`grep -a 'flow posting message' "$LOGDIR"/sarra_download_f20_*.log | wc -l`"

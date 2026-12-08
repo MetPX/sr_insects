@@ -167,15 +167,26 @@ calcres ${totfileamqp}   ${totsarp}    "${LGPFX}subscribe (totfileamqp)\t ${totf
 
     calcres "${totcleanposted:-0}" "${expectedcleanpost:-0}" "${LGPFX}shovel_pclean_f90 posted ${totcleanposted} should equal files received ${expectedcleanpost}"
 
-    t11=$((4*${totcleanhlinked:-0}))
-    calcres "${totclean2unlinkhlinked:-0}" "${t11:-0}" "${LGPFX}shovel_pclean_f92 unlink hlinked ${totclean2unlinkhlinked:-0} should be 4 times the files hlinked by pclean_f90 ${totcleanhlinked:-0}"
+    if [ "${SR_DEV_APPNAME}" = "sr3rs" ]; then
+        t11=$((2*${totcleanhlinked:-0}))
+        calcres "${totclean2unlinkhlinked:-0}" "${t11:-0}" "${LGPFX}shovel_pclean_f92 unlink hlinked ${totclean2unlinkhlinked:-0} should be 2 times the files hlinked by pclean_f90 ${totcleanhlinked:-0}"
+    else
+        t11=$((4*${totcleanhlinked:-0}))
+        calcres "${totclean2unlinkhlinked:-0}" "${t11:-0}" "${LGPFX}shovel_pclean_f92 unlink hlinked ${totclean2unlinkhlinked:-0} should be 4 times the files hlinked by pclean_f90 ${totcleanhlinked:-0}"
+    fi
     t12=$((4*${totcleanmoved:-0}))
     calcres "${totclean2unlinkmoved:-0}" "${t12:-0}" "${LGPFX}shovel_pclean_f92 moved moved ${totclean2unlinkmoved:-0} should be 4 times the files moved by pclean_f90 ${totcleanmoved:-0}"
     t13=$((4*${totcleanslinked:-0}))
     calcres "${totclean2unlinkslinked:-0}" "${t13:-0}" "${LGPFX}shovel_pclean_f92 unlink slinked ${totclean2unlinkslinked:-0} should be 4 times the files slinked by pclean_f90 ${totcleanslinked:-0}"
     
-    t14=$((4*${totcleanposted:-0}))
-    calcres "${totclean2unlinked:-0}" "${t14:-0}" "${LGPFX}shovel_pclean_f92 unlink ${totclean2unlinked:-0} should be 4 times the files posted by pclean_f90 ${totcleanposted:-0}"
+    if [ "${SR_DEV_APPNAME}" = "sr3rs" ]; then
+        t14=$((3*${totcleanposted:-0}))
+        calcres "${totclean2unlinked:-0}" "${t14:-0}" "${LGPFX}shovel_pclean_f92 unlink ${totclean2unlinked:-0} should be 3 times the files posted by pclean_f90 ${totcleanposted:-0}"
+    else
+        t14=$((4*${totcleanposted:-0}))
+        calcres "${totclean2unlinked:-0}" "${t14:-0}" "${LGPFX}shovel_pclean_f92 unlink ${totclean2unlinked:-0} should be 4 times the files posted by pclean_f90 ${totcleanposted:-0}"
+
+    fi
     printf "\n\tclean_f92 unlink breakdown: normal: %d moved: %d hlinks: %d slinks: %d\n" "${totclean2unlinknormal:-0}" "${totclean2unlinkmoved:-0}" "${totclean2unlinkhlinked:-0}" "${totclean2slinked:-0}"
 
 #fi
@@ -185,7 +196,11 @@ echo "                 | watch      routing | watching files that arrive in down
 echo
 
 if [ ! "${V2_SKIP_KNOWN_BAD}" ]; then
-   puf=9 # pclean_unlink_factor (how many files are created and unlinked per file downloaded.)
+   if [ "${SR_DEV_APPNAME}" = "sr3rs" ]; then
+       puf=5.33 # pclean_unlink_factor (how many files are created and unlinked per file downloaded.)
+   else
+       puf=9 # pclean_unlink_factor (how many files are created and unlinked per file downloaded.) (no hardlinks.)
+   fi
    t8=$(( ${totfileamqp:-0}*${puf:-0} ))
    calcres "${totremoved:-0}"    "${t8:-0}" "${LGPFX}shovel pclean_f92\t (${totremoved:-0}) should have removed ${puf} times the number of files downloaded\t (${totfileamqp})"
 fi
@@ -209,7 +224,7 @@ calcres "${totwatchhlinked}" "${totwatchslinked}" "totwatchhlinked\t (${totwatch
 printf "\ntotwatchremoved should == totwatchnormal+totwatchslinked+totwatchhlinked+totwatchdirs\n"
 printf "so all the normal files go by (totwatchnormal), and then for each one, pclean_f90 either hlinks, slinks or renames it.\n"
 printf "then they should all be removed by pclean_f92. (moves generate a remove as well)\n\n"
-t10=$(( ${totwatchnormal:-0}+${totwatchhlinked:-0}+${totwatchslinked:-0} ))
+t10=$(( ${totwatchnormal:-0}+${totwatchhlinked:-0}+${totwatchslinked:-0}+${totwatchmoved} ))
 calcres "${totwatchremoved:-0}" "${t10:-0}" "watchremoved \t\t (${totwatchremoved:-0}) should match the above\t  (${t10:-0})"
 
 
@@ -239,7 +254,13 @@ calcres "${totsubq}" "${totpoll1}"  "${LGPFX}subscribe q_f71\t (${totsubq}) shou
 echo
 echo "                 | flow_post  routing | shim library and ls manual posting of contents of /sent_by_tsource2send directory"
 echo
-calcres "${totpost1}"   "${t5}"         "${LGPFX}post test2_f61\t (${totpost1}) should have half the same number of items of ${LGPFX}sender \t (${totsent})"
+if [ "${SR_DEV_APPNAME}" = "sr3rs" ]; then
+    t11=$(( ${totsendnormal:-0}+${totsendslinked:-0}+${totsendhlinked} ))  
+    calcres "${totpost1}"   "${t11}"         "${LGPFX}post test2_f61\t (${totpost1}) should equal  total of files and symlinks hlinks**1 sent by ${LGPFX}sender \t (${t11})"
+    echo "NOTE: **1 - hard (h)links are not supported by \*ftp senders, but flows will pass the messages through so downstream consumers can get them anyways."
+else
+    calcres "${totpost1}"   "${t5}"         "${LGPFX}post test2_f61\t (${totpost1}) should have half the same number of items of ${LGPFX}sender \t (${totsent})"
+fi
 calcres "${totsubftp}" "${totpost1}"   "${LGPFX}subscribe ftp_f70\t (${totsubftp}) should have the same number of items as ${LGPFX}post test2_f61 (${totpost1})"
 calcres "${totpost1}" "${totshimpost1}" "${LGPFX}post test2_f61\t (${totpost1}) should have about the same number of items as shim_f63\t (${totshimpost1})"
 
@@ -283,7 +304,7 @@ else
   calcres ${totcclean_skipped} ${totcvan} "${LGPFX}subscribe cclean_f91\t (${totcclean_skipped}) should have skipped as many files as went through van\t (${totcvan})"
 fi
   t4=$(( ${totcclean} + ${totcvan} ))
-  calcres ${totcveillefile} ${t4} "veille_f34 should post as many files ($totcveillefile} as went through van (${totcvan}) and clean  ($totcclean))"
+  calcres ${totcveillefile} ${t4} "veille_f34 should post as many files (${totcveillefile}) as went through van (${totcvan}) and clean  ($totcclean))"
 
   # once the v03 formats changed with fileOp and identity, the v2 sarrac isn't uptodate, will give false failures.
   if [ ! "${V2_SKIP_KNOWN_BAD}" ]; then
