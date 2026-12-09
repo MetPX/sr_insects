@@ -124,12 +124,12 @@ function zerowanted {
 
    tno=$((${tno}+1))
 
-   if [ "${2}" -eq 0 ]; then
+   if [ "${2:-0}" -eq 0 ]; then
       printf "test %2d FAILURE: no data! ${3}\n" ${tno}
       return
    fi
 
-   if [ "${1}" -gt 0 ]; then
+   if [ "${1:-0}" -gt 0 ]; then
       printf "test %2d FAILURE: ${1} ${3}\n" ${tno}
    else
       printf "test %2d success: ${1} ${3}\n" ${tno}
@@ -175,7 +175,10 @@ function countall {
   else
        countthem "`grep -a '\[INFO\] post_log' "$LOGDIR"/sr_post_t_dd1_f00_*.log | wc -l`"
   fi
-  totshovel1="${tot}"
+  totshovel1="${tot:-0}"
+
+  # there is only one poster, so the max is always shovel1
+  maxshovel="${totshovel1:-0}"
 
   if [ "${sarra_py_version:0:1}" == "3" ]; then
        countthem "`grep -a 'log after_post posted' "$LOGDIR"/post_t_dd2_f00_*.log | wc -l`"
