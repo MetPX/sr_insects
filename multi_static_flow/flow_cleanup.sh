@@ -99,7 +99,7 @@ fi
 remove_if_present=".ftpserverpid .httpserverpid aaa.conf bbb.inc checksum_AHAH.py sr_http.test.anonymous $exnow $missedreport $srposterlog $trivialftplog $trivialhttplog"
 rm -f ${remove_if_present}
 
-queues_to_delete="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' ( NR > 1 )  && /\.sr_.*_f[0-9][0-9].*/ { print $1; }; '`"
+queues_to_delete="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' ( NR > 1 )  && ( /\.sr_.*_f[0-9][0-9].*/ || /_f[0-9][0-9]\./ ) { print $1; }; '`"
 
 echo "Deleting queues: $queues_to_delete"
 for q in $queues_to_delete; do

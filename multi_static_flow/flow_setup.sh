@@ -18,15 +18,17 @@
 #export PYTHONPATH="`pwd`/../"
 . ../flow_utils.sh
 
-echo "FIXME sarra_py_version=${sarra_py_version}"
 export sarra_py_version=${sarra_py_version}
 
+testrundir="`pwd`"
 testdocroot="$HOME/sarra_devdocroot"
 testhost=localhost
 sftpuser=`whoami`
 flowsetuplog="$LOGDIR/flowsetup_f00.log"
 
-nohup bash -c "while true; do sr3 sanity; sleep 3; done" >>~/.cache/sr3/log/sr_sanity.log 2>&1  &
+if [ "${SR_DEV_APPNAME}" != "sr3rs" ]; then
+    nohup bash -c "while true; do sr3 sanity; sleep 3; done" >>~/.cache/sr3/log/sr_sanity.log 2>&1  &
+fi
 
 if [ -d $LOGDIR ]; then
     logs2remove=$(find "$LOGDIR" -iname "*.txt" -o -iname "*f[0-9][0-9]*.log")
@@ -84,9 +86,22 @@ if [ "$1" != "skipconfig" ]; then
      done
    fi
 
-   if [ "$1" == "config" ]; then
-       exit 0
-   fi
+fi
+
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+   mkdir ~/.config/sr3rs
+   cd ~/.config/sr3; tar -cf - * | (cd ../sr3rs; tar -xf - )
+   flow_configs="`echo ${flow_configs}`"
+   #cd ~/.config; cp sr3rs/cpost/shim_f61.conf sr3/cpost/veille_f34.conf
+
+   for c in ${flow_configs}; do
+       rm ${HOME}/.config/sr3/${c}
+   done
+   cd "$testrundir"
+fi
+
+if [ "$1" == "config" ]; then
+    exit 0
 fi
 
 passed_checks=0
@@ -97,7 +112,11 @@ count_of_checks=0
 # ensure users have exchanges:
 
 echo "Initializing with sr_audit... takes a minute or two"
-if [ "${sarra_py_version:0:1}" == "3" ]; then
+
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+   export SR_DEV_APPNAME=sr3rs
+   sr3rs --users declare
+elif [ "${sarra_py_version:0:1}" == "3" ]; then
     sr_action --users declare
 else
     if [ ! "$SARRA_LIB" ]; then
@@ -108,14 +127,13 @@ else
 fi
 
 # Check queues and exchanges
-qchk 15 "queues existing after 1st audit"
+qchk 14 "queues existing after 1st audit"
 xchk "exchanges for flow test created"
 
 if [ "$1" = "declare" ]; then
    exit 0
 fi
 
-testrundir="`pwd`"
 
 echo "Starting trivial upstream http server on: ${SAMPLEDATA}, saving pid in .upstreamhttpserverpid"
 cd ${SAMPLEDATA}
@@ -172,7 +190,12 @@ echo $MAX_MESSAGES
 fi
 
 echo "starting to post: `date +${SR_DATE_FMT}`"
-if [ "${sarra_py_version:0:1}" == "3" ]; then
+
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+   POST=sr3rs_post
+   CPOST=sr3rs_post
+   LGPFX=''
+elif [ "${sarra_py_version:0:1}" == "3" ]; then
    POST=sr3_post
    CPOST=sr3_cpost
    LGPFX=''
@@ -183,6 +206,7 @@ else
 fi
 export POST CPOST LGPFX
 
+echo "POST=${POST}, CPOST=${CPOST} "
 echo "Starting flow_post on: $testdocroot, saving pid in .flowpostpid"
 ./flow_post.sh >$srposterlog 2>&1 &
 flowpostpid=$!
@@ -201,7 +225,10 @@ $CPOST -c pelle_dd2_f05.conf >$LOGDIR/${LGPFX}cpost_pelle_dd2_f05_01.log 2>&1 &
 echo "posting complete: `date +${SR_DATE_FMT}`"
 
 echo "sr starting "
-if [ "${sarra_py_version:0:1}" == "3" ]; then
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+   sr3rs start
+   ret=$?
+elif [ "${sarra_py_version:0:1}" == "3" ]; then
    sr3 start
    ret=$?
 else
