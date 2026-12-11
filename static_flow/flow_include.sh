@@ -130,12 +130,12 @@ function zerowanted {
 
    tno=$((${tno}+1))
 
-   if [ "${2}" -eq 0 ]; then
+   if [ "${2:-0}" -eq 0 ]; then
       printf "test %2d FAILURE: no data! ${3}\n" ${tno}
       return
    fi
 
-   if [ "${1}" -gt 0 ]; then
+   if [ "${1:-0}" -gt 0 ]; then
       printf "test %2d FAILURE: ${1} ${3}\n" ${tno}
    else
       printf "test %2d success: ${1} ${3}\n" ${tno}

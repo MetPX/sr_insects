@@ -72,7 +72,12 @@ echo "Adding static flow test configurations..."
 if [ "$1" != "skipconfig" ]; then 
    cd ${SR_TEST_CONFIGS} ; cp -r *  ${HOME}/.config/sarra
    cd ..
-   if [ "${sarra_py_version:0:1}" == "3" ]; then
+   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+      sr3rs --wololo --dangerWillRobinson=${flow_config_count} convert ${flow_configs}
+      for c in ${flow_configs}; do
+	 rm ${HOME}/.config/sarra/${c}
+      done
+   elif [ "${sarra_py_version:0:1}" == "3" ]; then
      if [  "${sarra_py_version:5:2}" -ge "54" -o "${sarra_py_version:2:2}" -gt "00" ]; then
         sr3 --wololo --dangerWillRobinson=${flow_config_count} convert ${flow_configs}
      else
@@ -81,23 +86,10 @@ if [ "$1" != "skipconfig" ]; then
         done
      fi
      for c in ${flow_configs}; do
-	 echo rm ${HOME}/.config/sarra/${c}
 	 rm ${HOME}/.config/sarra/${c}
      done
    fi
 
-fi
-
-if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-   mkdir ~/.config/sr3rs
-   cd ~/.config/sr3; tar -cf - * | (cd ../sr3rs; tar -xf - )
-   flow_configs="`echo ${flow_configs}`"
-   #cd ~/.config; cp sr3rs/cpost/shim_f61.conf sr3/cpost/veille_f34.conf
-
-   for c in ${flow_configs}; do
-       rm ${HOME}/.config/sr3/${c}
-   done
-   cd "$testrundir"
 fi
 
 if [ "$1" == "config" ]; then

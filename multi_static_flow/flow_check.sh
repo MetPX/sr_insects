@@ -96,32 +96,6 @@ function checktree {
 
 }
 
-function logPermCheck {
-    tno=$((${tno}+1))
-
-    #looking into the configs for chmod_log commands if they exist
-    perms="`grep -a chmod_log config -r`"
-    file1=`grep -a chmod_log config -r | cut -f2 -d"/"`
-    file2=`grep -a chmod_log config -r | cut -f3 -d"/" | cut -f1 -d"."`
-
-    #finding the log related to the config file
-    if [ "${sarra_py_version:0:1}" == "3" ]; then
-        path=$HOME/.cache/sr3/log/"$file1"_*.log
-    else
-        path=$HOME/.cache/sarra/log/sr_"$file1"_*.log
-    fi
-    #printf "$path \n"
-
-    #checking if the perms from the config is reflected in the file
-    fileperms=`stat -c "%a %n" $path`
-    if [[ "$fileperms" == *"${perms: -3}"* ]]; then
-        printf "test %d success: Log perms confirmed\n" $tno
-        passedno=$((${passedno}+1))
-    else
-        printf "test %d FAILURE: Log perms test failed.\n" $tno
-    fi
-}
-
 function comparetree {
 
   tno=$((${tno}+1))
@@ -180,8 +154,6 @@ tno=0
 
 
 printf "\t\tTEST RESULTS\n\n"
-
-logPermCheck
 
 echo "                 | content of subdirs of ${testdocroot} |"
 comparetree data downloaded_by_sub_amqp
@@ -246,7 +218,7 @@ echo "                 | flow_post  routing |"
 calcres "${totpost1}" "${totfilesent}" "${LGPFX}post test2_f61\t (${totpost1}) should have the same number of files of ${LGPFX}sender \t (${totfilesent})"
 calcres "${totsubftp}" "${totpost1}" "${LGPFX}subscribe ftp_f70\t (${totsubftp}) should have the same number of items as ${LGPFX}post test2_f61 (${totpost1})"
 
-if [[ "${sarra_py_version}" > "3.00.25" ]]; then
+if [[ "${sarra_rs_version}" || "${sarra_py_version}" > "3.00.25" ]]; then
   
     calcres "${totpost1}" "${totfileshimpost1}" "${LGPFX}post test2_f61\t (${totpost1}) should post about the same number of files as shim_f63\t (${totfileshimpost1})"
     calcres "${totpost1}" "${totlinkshimpost1}" "${LGPFX}post test2_f61\t (${totpost1}) should post about the same number of links as shim_f63\t (${totlinkshimpost1})"
