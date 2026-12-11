@@ -16,7 +16,7 @@ fi
 
 . ../set_sarra.sh
 
-if [ ! "$sarra_py_version" ]; then
+if [ ! "S{sarra_rs_version}" -a ! "$sarra_py_version" ]; then
    printf "no sarracenia package found\n"
    exit 2
 fi

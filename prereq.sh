@@ -69,19 +69,22 @@ else
    . ../set_sarra.sh
 fi
 
-if [[ ${sarra_py_version} < "2.20b2" ]];  then
-   echo "metpx-sarracenia Python package must be >= 2.20b2"
-   exit 3
-fi
+if [ ! "${sarra_rs_version}" ]; then
 
-if [ ! "${sarra_cpump_binary}" ]; then
-   echo "No Sarra C package available. Cannot test."
-   exit 1
-fi
+   if [[ ${sarra_py_version} < "2.20b2" ]];  then
+      echo "metpx-sarracenia Python package must be >= 2.20b2"
+      exit 3
+   fi
 
-if [[ ${sarra_c_version[0]} < "2.20b3" ]];  then
+   if [ ! "${sarra_cpump_binary}" ]; then
+      echo "No Sarra C package available. Cannot test."
+      exit 1
+   fi
+
+   if [[ ${sarra_c_version[0]} < "2.20b3" ]];  then
        echo "sarrac C-binary package must be >= 2.20b3"
        exit 5
+   fi
 fi
 
 echo "OK, sarra related prerequisites seem to be there."

@@ -72,7 +72,7 @@ function do_sr_post {
     return
    fi
 
-   echo  "FIXME: sarra_py_version=${sarra_py_version} POST=${POST}"
+   echo  "FIXME: POST=${POST}"
    if [[ ${sarra_c_version} > "3.24.06" ]]; then
 	   lib_version="${sarra_c_version}"
    else
