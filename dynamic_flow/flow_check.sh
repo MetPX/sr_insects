@@ -324,7 +324,7 @@ echo
 
   totcvan=$(( ${totcvan14p:-0} + ${totcvan15p:-0} ))
   calcres  ${totcvan:-0} ${totcdnld:-0} "cdnld_f21 subscribe downloaded ($totcdnld) the same number of files that was published by both van_14 and van_15 ($totcvan)"
-if [ "${sarra_py_version:0:1}" == "3" ]; then
+if [[ "${sarra_rs_version}" || "${sarra_py_version:0:1}" == "3" ]]; then
   calcres ${totcclean} ${totcvan} "${LGPFX}subscribe cclean_f91\t (${totcclean}) should have deleted as many files as went through van\t (${totcvan})"
 else
   calcres ${totcclean_skipped} ${totcvan} "${LGPFX}subscribe cclean_f91\t (${totcclean_skipped}) should have skipped as many files as went through van\t (${totcvan})"

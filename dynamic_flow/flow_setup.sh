@@ -86,13 +86,12 @@ for include_file in ${flow_includes}; do
 done
 
 if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-    config_count=$(sr3 --wololo convert ${flow_configs} ${flow_includes} |& grep dangerWillRobinson | tail -n1 | sed 's/.*dangerWillRobinson=//g')
-    sr3 --wololo --dangerWillRobinson="${config_count}" convert ${flow_configs} ${flow_includes}
+    config_count="`echo ${flow_configs} ${flow_includes}|wc -w`"
+    sr3rs --wololo --dangerWillRobinson="${config_count}" convert ${flow_configs} ${flow_includes}
 
-   for c in "${flow_configs} ${flow_includes}"; do
-       echo rm ${HOME}/.config/sarra/${c}
-       rm ${HOME}/.config/sarra/${c}
-   done
+    for c in "${flow_configs} ${flow_includes}"; do
+        rm ${HOME}/.config/sarra/${c}
+    done
 elif [ "${sarra_py_version:0:1}" == "3" ]; then
    if [  "${sarra_py_version:5:2}" -ge "54" -o "${sarra_py_version:2:2}" -gt "00" ]; then
        # first run it and expect failure because we need dangerWillRobinson
@@ -194,7 +193,7 @@ else
    CPOST=sr_cpost
    LGPFX='sr_'
 fi
-export POST CPOST LGPFX sarra_py_version
+export POST CPOST LGPFX sarra_py_version sarra_rs_version
 
 echo "Starting flow_post on: $testdocroot, saving pid in .flowpostpid, using: POST=${POST}, CPOST=${CPOST}"
 ./flow_post.sh >$srposterlog 2>&1 &

@@ -337,7 +337,7 @@ function countall {
   fi
 
   if [[ $(ls "$LOGDIR"/${LGPFX}shovel_pclean_f92*.log 2>/dev/null) ]]; then
-      if [ ${sarra_py_version%%.*} == '3' ]; then
+      if [ "${sarra_rs_version}" -o "${sarra_py_version%%.*}" == '3' ]; then
           countthem "`grep -aE \"\[INFO\].* unlinked [1-3]\" "$LOGDIR"/shovel_pclean_f92*.log | wc -l`"
       fi
       totremoved="${tot}"
@@ -662,7 +662,7 @@ function countall {
   fi
   totcclean="${tot}"
 
-  if [ "${sarra_py_version:0:1}" == "3" ]; then
+  if [ "${sarra_rs_version}" -o "${sarra_py_version:0:1}" == "3" ]; then
       totcclean_skipped=0
   else
       countthem "`grep -a 'done message skipped' $LOGDIR/sr_subscribe_cclean_*.log | wc -l`"
