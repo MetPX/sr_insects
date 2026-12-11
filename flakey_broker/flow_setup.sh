@@ -67,6 +67,8 @@ mkdir -p "$CONFDIR" 2> /dev/null
 
 printf "Installing test configs from: ${SR_TEST_CONFIGS}\n"
 flow_configs="`cd ${SR_TEST_CONFIGS}; ls */*f[0-9][0-9].inc; ls */*f[0-9][0-9].conf`"
+flow_config_count="`echo $flow_configs | wc -w`"
+
 
 # this one pulls in stuff from package examples, need to get them from config sub-dir.
 #sr_action "Adding flow test configurations..." add " " ">> $flowsetuplog 2>\\&1" "$flow_configs"
@@ -87,7 +89,12 @@ flow_configs="`cd ${SR_TEST_CONFIGS}; ls */*f[0-9][0-9].inc; ls */*f[0-9][0-9].c
 echo "Adding flakey broker flow test configurations..."
 cd ${SR_TEST_CONFIGS} ; cp -r *  ${HOME}/.config/sarra
 cd ..
-if [ "${sarra_py_version:0:1}" == "3" ]; then
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+    sr3rs --wololo --dangerWillRobinson=${flow_config_count} convert ${flow_configs}
+    for c in ${flow_configs}; do
+       rm ${HOME}/.config/sarra/${c}
+    done
+elif [ "${sarra_py_version:0:1}" == "3" ]; then
    if [  "${sarra_py_version:5:2}" -ge "54" -o "${sarra_py_version:2:2}" -gt "00" ]; then
        sr3 convert ${flow_configs}
    else
@@ -96,21 +103,10 @@ if [ "${sarra_py_version:0:1}" == "3" ]; then
        done
    fi
    for c in ${flow_configs}; do
-       echo rm ${HOME}/.config/sarra/${c}
-       rm ${HOME}/.config/sarra/${c}
+      rm ${HOME}/.config/sarra/${c}
    done
 fi
 
-if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-   mkdir -p ~/.config/sr3rs
-   cd ~/.config/sr3; tar -cf - * | (cd ../sr3rs; tar -xf - )
-   flow_configs="`echo ${flow_configs}`"
-   #cd ~/.config; cp sr3rs/cpost/shim_f61.conf sr3/cpost/veille_f34.conf
-   for c in ${flow_configs}; do
-       echo rm ${HOME}/.config/sr3/${c}
-       rm ${HOME}/.config/sr3/${c}
-   done
-fi
 
 if [ "$1" == "config" ]; then
     exit 0

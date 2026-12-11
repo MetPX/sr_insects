@@ -85,7 +85,15 @@ for include_file in ${flow_includes}; do
    cp ${include_file} ~/.config/sarra
 done
 
-if [ "${sarra_py_version:0:1}" == "3" ]; then
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+    config_count=$(sr3 --wololo convert ${flow_configs} ${flow_includes} |& grep dangerWillRobinson | tail -n1 | sed 's/.*dangerWillRobinson=//g')
+    sr3 --wololo --dangerWillRobinson="${config_count}" convert ${flow_configs} ${flow_includes}
+
+   for c in "${flow_configs} ${flow_includes}"; do
+       echo rm ${HOME}/.config/sarra/${c}
+       rm ${HOME}/.config/sarra/${c}
+   done
+elif [ "${sarra_py_version:0:1}" == "3" ]; then
    if [  "${sarra_py_version:5:2}" -ge "54" -o "${sarra_py_version:2:2}" -gt "00" ]; then
        # first run it and expect failure because we need dangerWillRobinson
        # If you are really sure, use --dangerWillRobinson=29 
@@ -103,20 +111,6 @@ if [ "${sarra_py_version:0:1}" == "3" ]; then
        rm ${HOME}/.config/sarra/${c}
    done
 fi
-
-
-if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-   mkdir -p ~/.config/sr3rs
-   cd ~/.config/sr3; tar -cf - * | (cd ../sr3rs; tar -xf - )
-   flow_configs="`echo ${flow_configs}`"
-   #cd ~5/.config; cp sr3rs/cpost/shim_f61.conf sr3/cpost/veille_f34.conf
-
-   for c in "${flow_configs} ${flow_includes}"; do
-       echo rm ${HOME}/.config/sr3/${c}
-       rm ${HOME}/.config/sr3/${c}
-   done
-fi
-
 
 
 passed_checks=0
