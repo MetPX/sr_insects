@@ -6,9 +6,18 @@ if [ ! "${sarra_rs_version}" ]; then
 
        if which sr3_cpump >/dev/null; then
            sarra_c_version="`sr3_cpump -h |& awk ' /^usage:/ { print $3; };'`"
-       else
-           echo "missing sr3_cpump" 
        fi
+
+       # An empty sarra_c_version is not harmless: flow_post.sh's
+       # `[[ ${sarra_c_version} > "3.24.06" ]]` then falls back to
+       # lib_version=1.0.0, so every shim op preloads a library that does
+       # not exist and the shim tests fail with thousands of ld.so errors.
+       if [ ! "${sarra_c_version}" ]; then
+           echo "FATAL: sarra_c_version is empty (sr3_cpump missing or its output unparseable)." >&2
+           echo "       shim posting would fall back to libsr3shim.so.1.0.0; refusing to continue." >&2
+           exit 1
+       fi
+
        export LGPFX="" sarra_rs_version SR_DEV_APPNAME=sr3rs sarra_c_version
        echo "sr rust version: sr3rs, PFX=${LGPFX} version: ${sarra_rs_version} C:${sarra_c_version}"
    fi

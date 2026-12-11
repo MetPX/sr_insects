@@ -3,7 +3,7 @@
 . ../flow_utils.sh
 
 printf "SR_DEV_APPNAME=${SR_DEV_APPNAME}, sarra_rs_version=${sarra_rs_version}\n"
-if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+if [ "${SR_DEV_APPNAME}" != "sr3rs" ]; then
   C_ALSO="`which sr_cpost`"
 
   if [ ! "${C_ALSO}" ]; then
