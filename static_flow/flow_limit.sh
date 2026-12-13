@@ -10,12 +10,21 @@ function wait_retry {
 
 stalled=0
 stalled_value=-1
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+    retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2>/dev/null | grep '^  {$' | wc -l`"
+else
+    retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2>/dev/null | sort -u | wc -l`"
+fi
+
 retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2>/dev/null | sort -u | wc -l`"
 while [ $retry_msgcnt -gt 0 ]; do
         printf "${flow_test_name} Still %4s messages to retry, waiting...\n" "$retry_msgcnt"
         sleep 10
-        retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2> /dev/null | sort -u | wc -l`"
-
+        if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+            retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2>/dev/null | grep '^  {$' | wc -l`"
+        else
+            retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2>/dev/null | sort -u | wc -l`"
+        fi
         if [ "${stalled_value}" == "${retry_msgcnt}" ]; then
               stalled=$((stalled+1));
               if [ "${stalled}" == 5 ]; then

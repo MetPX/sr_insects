@@ -125,6 +125,7 @@ function comparetree {
 }
 
 printf "checking trees...\n"
+checktree ${SAMPLEDATA}
 checktree ${testdocroot}/downloaded_by_sub_amqp
 checktree ${testdocroot}/downloaded_by_sub_cp
 checktree ${testdocroot}/downloaded_by_sub_rabbitmqtt

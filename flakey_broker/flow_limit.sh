@@ -146,11 +146,19 @@ stalled=0
 stalled_value=-1
 retry_wait_max=16           # 16 * 30s = 8 minutes
 retry_wait_count=0
-retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2>/dev/null | sort -u | wc -l`"
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+    retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2>/dev/null | grep '^  {$' | wc -l`"
+else
+    retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2>/dev/null | sort -u | wc -l`"
+fi
 while [ $retry_msgcnt -gt 0 ]; do
         printf "${flow_test_name} Still %4s messages to retry, waiting...\n" "$retry_msgcnt"
         sleep 30
-        retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2> /dev/null | sort -u | wc -l`"
+        if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+            retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2>/dev/null | grep '^  {$' | wc -l`"
+        else
+            retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2> /dev/null | sort -u | wc -l`"
+        fi
 
         retry_wait_count=$((${retry_wait_count}+1))
         if [ ${retry_wait_count} -gt ${retry_wait_max} ]; then
