@@ -54,52 +54,28 @@ else
     mqpbroker=rabbitmq-server
 fi
 
-check_wsl=$(ps --no-headers -o comm 1)
-
-# NOTE on the WSL test used below: `$(($check_wsl == "init"))` is ARITHMETIC,
-# not a string comparison. bash reduces each side to an unset variable, so it is
-# always 0 == 0 -> 1, and the `service` branch runs on both systemd and init
-# hosts. The else branch is therefore dead code. Emit the state AFTER the
-# if/else, or the status would never appear in the log. --no-pager matters when
-# this is run from a terminal locally: without it status blocks on `less`.
 echo "stopping $mqpbroker"
 
-if [[ $(($check_wsl == "init")) ]]; then
-	sudo service $mqpbroker stop
-else
-	sudo systemctl stop $mqpbroker
-fi
+sudo systemctl stop $mqpbroker
 sudo systemctl status --no-pager $mqpbroker
 swap_poll 
 
 echo "starting $mqpbroker"
 
-if [[ $(($check_wsl == "init")) ]]; then
-	sudo service $mqpbroker start
-else
-	sudo systemctl start $mqpbroker
-fi
+sudo systemctl start $mqpbroker
 sudo systemctl status --no-pager $mqpbroker
 
 sleep 10
 
 echo "stopping $mqpbroker"
 
-if [[ $(($check_wsl == "init")) ]]; then
-	sudo service $mqpbroker stop
-else
-	sudo systemctl stop $mqpbroker
-fi
+sudo systemctl stop $mqpbroker
 sudo systemctl status --no-pager $mqpbroker
 
 sleep 10
 echo "starting $mqpbroker"
 
-if [[ $(($check_wsl == "init")) ]]; then
-	sudo service $mqpbroker start
-else
-	sudo systemctl start $mqpbroker
-fi
+sudo systemctl start $mqpbroker
 sudo systemctl status --no-pager $mqpbroker
 
 sleep 10
@@ -108,22 +84,14 @@ sleep 10
 
 echo "stopping $mqpbroker"
 
-if [[ $(($check_wsl == "init")) ]]; then
-	sudo service $mqpbroker stop
-else
-	sudo systemctl stop $mqpbroker
-fi
+sudo systemctl stop $mqpbroker
 sudo systemctl status --no-pager $mqpbroker
 
 sleep 10
 
 echo "starting $mqpbroker"
 
-if [[ $(($check_wsl == "init")) ]]; then
-	sudo service $mqpbroker start
-else
-	sudo systemctl start $mqpbroker
-fi
+sudo systemctl start $mqpbroker
 sudo systemctl status --no-pager $mqpbroker
 
 swap_poll 
