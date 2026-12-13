@@ -62,6 +62,9 @@ swap_poll
 
 echo "starting $mqpbroker"
 
+# jobs on github started failing with runnervm5g69j systemd[1]: rabbitmq-server.service: Failed with result 'start-limit-hit'.
+# so added the reset-failed to try to correct.
+sudo systemctl reset-failed rabbitmq-server
 sudo systemctl start $mqpbroker
 sudo systemctl status --no-pager $mqpbroker
 
@@ -70,6 +73,7 @@ sleep 10
 echo "stopping $mqpbroker"
 
 sudo systemctl stop $mqpbroker
+sudo systemctl reset-failed rabbitmq-server
 sudo systemctl status --no-pager $mqpbroker
 
 sleep 10
@@ -85,6 +89,7 @@ sleep 10
 echo "stopping $mqpbroker"
 
 sudo systemctl stop $mqpbroker
+sudo systemctl reset-failed rabbitmq-server
 sudo systemctl status --no-pager $mqpbroker
 
 sleep 10
