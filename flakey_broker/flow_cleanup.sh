@@ -125,6 +125,9 @@ if [ "${sarra_rs_version}" -o ${sarra_py_version:0:1} == '3' ]; then
     echo $flow_configs |  sed 's/ / ;\n rm -f /g' | sed '1 s|^| rm -f |' | sed 's+/+_+g' |  sed '/conf[ ;]*$/!d' | sed 's/\.conf/_[0-9][0-9].json\*/g'| (cd ${LOGDIR}/../metrics; sh )
 else
     echo $flow_configs |  sed 's/ / ;\n rm -f sr_/g' | sed '1 s|^| rm -f sr_|' | sed '/^ rm -f sr_post/d' | sed 's+/+_+g' | sed '/conf[ ;]*$/!d' | sed 's/\.conf/_[0-9][0-9].log\*/g' | (cd $LOGDIR; sh )
+    if [ "${sarra_rs_version}" ]; then
+        rm ~/.config/sr3rs/*/default.inc
+    fi
 fi
 
 rm $LOGDIR/${LGPFX}post_t_dd?_f00_01.log
