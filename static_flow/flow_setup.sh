@@ -105,11 +105,6 @@ count_of_checks=0
 
 #xchk 8 "only rabbitmq default systems exchanges should be present."
 
-if [ "${MQP}" = "mqtt" ];then
-    mosquitto_sub -h localhost -u bunnymaster -P ${adminpw}  -C 1 -t '$SYS/broker/store/messages/count' >.empty_mqtt_broker_message_count
-    echo "there are `cat .empty_mqtt_broker_message_count` messages in the mosquitto broker before we start."
-fi
-
 echo "check baseline mqtt broker state"
 # ensure users have exchanges:
 
