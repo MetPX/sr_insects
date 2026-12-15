@@ -76,7 +76,7 @@ if [ ! "${sarra_rs_version}" ]; then
       exit 3
    fi
 
-   if [ ! "${sarra_cpump_binary}" ]; then
+   if [ ! "${sarra_cpost_binary}" ]; then
       echo "No Sarra C package available. Cannot test."
       exit 1
    fi

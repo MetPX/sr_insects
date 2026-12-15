@@ -37,7 +37,7 @@ if [  "${SR_DEV_APPNAME}" = "sr3" -o ! "$sarra_rs_version" ]; then
             fi
             sarra_py_version="`sr_subscribe -h |& awk ' /^version: / { print $2; };'`"
         fi
-      echo "sr python version is: ${sarra_subscribe_binary}, version: ${sarra_py_version} "
+      echo "sr subscribe binary is: ${sarra_subscribe_binary}, and sarra_py_version is: ${sarra_py_version} "
     fi
     
     
@@ -55,7 +55,7 @@ if [  "${SR_DEV_APPNAME}" = "sr3" -o ! "$sarra_rs_version" ]; then
     
     sarra_c_version="`${sarra_cpost_binary} -h |& awk ' /^usage:/ { print $3; };'`"
     
-    echo "sr c is: ${sarra_cpost_binary}, PFX=${LGPFX} version: ${sarra_c_version} "
+    echo "sr c is: ${sarra_cpost_binary}, PFX=${LGPFX} sarra_c_version: ${sarra_c_version} "
     
     #IFS=.; read -a sarra_c_version <<<"${sarra_c_version}"
     #IFS=${OLDIFS}
@@ -71,7 +71,7 @@ if [  "${SR_DEV_APPNAME}" = "sr3" -o ! "$sarra_rs_version" ]; then
         fi
     fi
     
-    #echo "appname is: $SR_DEV_APPNAME (used to set conf and cache dirs.)"
+    echo "appname is: $SR_DEV_APPNAME (used to set conf and cache dirs.)"
     #echo "sarra python: $sarra_py_version, c $sarra_c_version"
     
     export sarra_py_version
