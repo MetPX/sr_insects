@@ -250,19 +250,27 @@ calcres "${totsubu}" "${totsent}"  "${LGPFX}subscribe u_sftp_f60 (${totsubu}) sh
 calcres "${totsubcp}" "${totsent}" "${LGPFX}subscribe cp_f61\t (${totsubcp}) should download same number of items as ${LGPFX}sender (${totsent})"
 echo "                 | poll       routing |"
 
-# sender creates 4 directories locally, that the poll has to create extra events to mirror.
-t5=$(( ${totfilesent:-0} + 4 ))
+if [ "${SR_DEV_APPNAME}" = "s3rs" ]; then
+    # sender creates 4 directories locally, that the poll has to create extra events to mirror.
+    t5=$(( ${totfilesent:-0} + 4 ))
+else 
+    t5=${totfilesent:-0}
+fi
 calcres "${totpoll1}" "${t5}" "${LGPFX}poll sftp_f62\t (${totpoll1}) should publish same number of items of ${LGPFX}sender sent\t (${t5})"
 if [ "${totpoll_mirrored}" ]; then
     calcres "${totpoll1}" "${totpoll_mirrored}" "${LGPFX}poll sftp_f63\t (${totpoll_mirrored}) should see the same number of items as ${LGPFX}poll sftp_f62 posted\t (${totsent})"
 fi
 
-# subscribe is mirror=off, so no directories, subtract those events.
-t6=$(( ${totpoll1:-0} - 4 ))
+if [ "${SR_DEV_APPNAME}" = "s3rs" ]; then
+    # subscribe is mirror=off, so no directories, subtract those events.
+    t6=$(( ${totpoll1:-0} - 4 ))
+else
+    t6=${totpoll1:-0}
+fi
 calcres "${totsubq}" "${t6}" "${LGPFX}subscribe q_f71\t (${totsubq}) should download same number of items as ${LGPFX}poll test1_f62 (${t6})"
 echo "                 | flow_post  routing |"
 
-doubletotpost=$(( ${totpost1}*2 ))
+doubletotpost=$(( ${totpost1:-0}*2 ))
 calcres "${totpost1}" "${totfilesent}" "${LGPFX}post test2_f61\t (${totpost1}) should have posted the same number of files of ${LGPFX}sender \t (${totfilesent})"
 calcres "${totsubftp}" "${totpost1}" "${LGPFX}subscribe ftp_f70\t (${totsubftp}) should have the same number of items as ${LGPFX}post test2_f61 (${totpost1})"
 
