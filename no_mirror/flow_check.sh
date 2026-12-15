@@ -105,7 +105,9 @@ function logPermCheck {
     file2=`grep chmod_log config -r | cut -f3 -d"/" | cut -f1 -d"."`
 
     #finding the log related to the config file
-    if [ "${sarra_py_version:0:1}" == "3" ]; then
+    if [  "${SR_DEV_APPNAME}" == "sr3rs" ];then
+        path=$HOME/.cache/sr3rs/log/"$file1"_*.log
+    elif [ "${sarra_py_version:0:1}" == "3" ]; then
         path=$HOME/.cache/sr3/log/"$file1"_*.log
     else
         path=$HOME/.cache/sarra/log/sr_"$file1"_*.log
@@ -247,18 +249,24 @@ calcres "${totsubrmqtt}" "${totwatch}" "rabbitmqtt\t\t (${totsubrmqtt}) should d
 calcres "${totsubu}" "${totsent}"  "${LGPFX}subscribe u_sftp_f60 (${totsubu}) should download same number of items as ${LGPFX}sender (${totsent})"
 calcres "${totsubcp}" "${totsent}" "${LGPFX}subscribe cp_f61\t (${totsubcp}) should download same number of items as ${LGPFX}sender (${totsent})"
 echo "                 | poll       routing |"
-calcres "${totpoll1}" "${totfilesent}" "${LGPFX}poll sftp_f62\t (${totpoll1}) should publish same number of items of ${LGPFX}sender sent\t (${totfilesent})"
+
+# sender creates 4 directories locally, that the poll has to create extra events to mirror.
+t5=$(( ${totfilesent:-0} + 4 ))
+calcres "${totpoll1}" "${t5}" "${LGPFX}poll sftp_f62\t (${totpoll1}) should publish same number of items of ${LGPFX}sender sent\t (${t5})"
 if [ "${totpoll_mirrored}" ]; then
     calcres "${totpoll1}" "${totpoll_mirrored}" "${LGPFX}poll sftp_f63\t (${totpoll_mirrored}) should see the same number of items as ${LGPFX}poll sftp_f62 posted\t (${totsent})"
 fi
-calcres "${totsubq}" "${totpoll1}" "${LGPFX}subscribe q_f71\t (${totsubq}) should download same number of items as ${LGPFX}poll test1_f62 (${totpoll1})"
+
+# subscribe is mirror=off, so no directories, subtract those events.
+t6=$(( ${totpoll1:-0} - 4 ))
+calcres "${totsubq}" "${t6}" "${LGPFX}subscribe q_f71\t (${totsubq}) should download same number of items as ${LGPFX}poll test1_f62 (${t6})"
 echo "                 | flow_post  routing |"
 
 doubletotpost=$(( ${totpost1}*2 ))
 calcres "${totpost1}" "${totfilesent}" "${LGPFX}post test2_f61\t (${totpost1}) should have posted the same number of files of ${LGPFX}sender \t (${totfilesent})"
 calcres "${totsubftp}" "${totpost1}" "${LGPFX}subscribe ftp_f70\t (${totsubftp}) should have the same number of items as ${LGPFX}post test2_f61 (${totpost1})"
 
-if [[ "${sarra_py_version}" > "3.00.25" ]]; then
+if [[ "${SR_DEV_APPNAME}" == "sr3rs" || "${sarra_py_version}" > "3.00.25" ]]; then
   
     calcres "${totpost1}" "${totfileshimpost1}" "${LGPFX}post test2_f61\t (${totpost1}) should post about the same number of files as shim_f63\t (${totfileshimpost1})"
     calcres "${totpost1}" "${totlinkshimpost1}" "${LGPFX}post test2_f61\t (${totpost1}) should post about the same number of links as shim_f63\t (${totlinkshimpost1})"
@@ -267,7 +275,7 @@ if [[ "${sarra_py_version}" > "3.00.25" ]]; then
     twostaticdir=$(( ${staticdircount} * 2 ))
     #calcres "${twostaticdir}" "${totdirshimpost1}" "static tree\t (${staticdircount}) directories should be posted twice: for 1st copy and linked_dir by shim_f63\t (${totdirshimpost1})"
 else
-    doubletotpost=$(( ${totpost1}*2 ))
+    doubletotpost=$(( ${t6}*2 ))
     calcres "${doubletotpost}" "${totshimpost1}" "${LGPFX}post test2_f61\t (${totpost1}) should have about half the number of items as shim_f63\t (${totshimpost1})"
 fi
 

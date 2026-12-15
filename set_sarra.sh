@@ -24,7 +24,7 @@ if [ ! "${sarra_rs_version}" ]; then
 
 fi 
 
-if [ ! "$sarra_rs_version" ]; then
+if [  "${SR_DEV_APPNAME}" = "sr3" -o ! "$sarra_rs_version" ]; then
 
     if [ ! "$sarra_py_version" ]; then
         if which sr3 >/dev/null; then

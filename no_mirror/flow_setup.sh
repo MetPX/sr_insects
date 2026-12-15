@@ -18,9 +18,9 @@
 #export PYTHONPATH="`pwd`/../"
 . ../flow_utils.sh
 
-echo "FIXME sarra_py_version=${sarra_py_version}"
 export sarra_py_version=${sarra_py_version}
 
+testrundir="`pwd`"
 testdocroot="$HOME/sarra_devdocroot"
 testhost=localhost
 sftpuser=`whoami`
@@ -64,12 +64,20 @@ mkdir -p "$HOME/.config/sarra" 2> /dev/null
 
 #flow_configs="`cd ${SR_CONFIG_EXAMPLES}; ls */*f[0-9][0-9].conf; ls */*f[0-9][0-9].inc`"
 flow_configs="`cd ${SR_TEST_CONFIGS}; ls */*f[0-9][0-9].inc; ls */*f[0-9][0-9].conf;`"
+flow_config_count="`echo $flow_configs | wc -w`"
+
+
 
 echo "Adding static flow test configurations..."
 if [ "$1" != "skipconfig" ]; then 
    cd ${SR_TEST_CONFIGS} ; cp -r *  ${HOME}/.config/sarra
    cd ..
-   if [ "${sarra_py_version:0:1}" == "3" ]; then
+   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+       sr3rs --wololo --dangerWillRobinson=${flow_config_count} convert ${flow_configs}
+       for c in ${flow_configs}; do
+           rm ${HOME}/.config/sarra/${c}
+       done
+   elif [ "${sarra_py_version:0:1}" == "3" ]; then
       if [  "${sarra_py_version:5:2}" -ge "54" -o "${sarra_py_version:2:2}" -gt "00" ]; then
          sr3 convert ${flow_configs}
       else
@@ -78,7 +86,6 @@ if [ "$1" != "skipconfig" ]; then
          done
       fi
       for c in ${flow_configs}; do
-          echo rm ${HOME}/.config/sarra/${c}
           rm ${HOME}/.config/sarra/${c}
       done
    fi
@@ -96,7 +103,10 @@ count_of_checks=0
 # ensure users have exchanges:
 
 echo "Initializing with sr_audit... takes a minute or two"
-if [ "${sarra_py_version:0:1}" == "3" ]; then
+
+if [ "${SR_DEV_APPNAME}" != "sr3rs" ]; then
+    sr3rs --users declare
+elif [ "${sarra_py_version:0:1}" == "3" ]; then
     sr_action --users declare
 else
     if [ ! "$SARRA_LIB" ]; then
@@ -114,7 +124,6 @@ if [ "$1" = "declare" ]; then
    exit 0
 fi
 
-testrundir="`pwd`"
 
 echo "Starting trivial upstream http server on: ${SAMPLEDATA}, saving pid in .upstreamhttpserverpid"
 cd ${SAMPLEDATA}
@@ -171,10 +180,14 @@ echo $MAX_MESSAGES
 fi
 
 echo "starting to post: `date +${SR_DATE_FMT}`"
-if [ "${sarra_py_version:0:1}" == "3" ]; then
+
+LGPFX=''
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+   POST=sr3rs_post
+   CPOST=sr3rs_post
+elif [ "${sarra_py_version:0:1}" == "3" ]; then
    POST=sr3_post
    CPOST=sr3_cpost
-   LGPFX=''
 else
    POST=sr_post
    CPOST=sr_cpost
@@ -200,7 +213,10 @@ $CPOST -c pelle_dd2_f05.conf >$LOGDIR/${LGPFX}cpost_pelle_dd2_f05_01.log 2>&1 &
 echo "posting complete: `date +${SR_DATE_FMT}`"
 
 echo "sr starting "
-if [ "${sarra_py_version:0:1}" == "3" ]; then
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+   sr3rs start
+   ret=$?
+elif [ "${sarra_py_version:0:1}" == "3" ]; then
    sr3 start
    ret=$?
 else
