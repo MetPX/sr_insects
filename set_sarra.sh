@@ -18,7 +18,7 @@ if [ ! "${sarra_rs_version}" ]; then
            exit 1
        fi
 
-       export LGPFX="" sarra_rs_version SR_DEV_APPNAME=sr3rs sarra_c_version
+       export LGPFX="" sarra_rs_version sarra_c_version
        echo "sr rust version: sr3rs, PFX=${LGPFX} version: ${sarra_rs_version} C:${sarra_c_version}"
    fi
 
