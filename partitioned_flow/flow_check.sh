@@ -223,8 +223,21 @@ tot2shov=$(( ${totshovel1} + ${totshovel2} ))
 t4=$(( ${totfileamqp}*4 ))
 
 echo "                 | dd.weather routing |"
-calcres "${staticfilecount}" "${totshovel2}" "${LGPFX}post\t count of posted files (${totshovel2}) should be same those in the static data directory\t (${staticfilecount})"
-calcres "${rejectfilecount}" "${totshovel2rej}" "${LGPFX}post\t count of rejected files (${totshovel2rej}) should be same those in the static data directory\t (${rejectfilecount})"
+
+# different, but both are ok.
+if [ "${SR_DEV_APPNAME}" = "sr3rs" ]; then
+  # sr3rs gathers & partitions, then applies filters.
+  # note:  200 is the blocksize used.
+  # following adds up all the messages to reject, rather than just file count.
+  totMessageReject="`ls -al ${SAMPLEDATA}/reject | awk ' BEGIN {tot=0;} /CACN/ { tot+=1+int($5/200); } END { print tot; } '`"
+  totMessagePost=="`ls -al ${SAMPLEDATA}/202* | awk ' BEGIN {tot=0;} /CACN/ { tot+=1+int($5/200); } END { print tot; } '`"
+else
+  # sr3 gather, then filters, and partitions afterward.
+  totMessageReject=${rejectfilecount}
+  totMessagePost=${staticfilecount}
+fi
+calcres "${totMessagePost}" "${totshovel2}" "${LGPFX}post\t count of posted files (${totshovel2}) should be same those in the static data directory\t (${totMessagePost})"
+calcres "${totMessageReject}" "${totshovel2rej}" "${LGPFX}post\t count of rejected files (${totshovel2rej}) should be same those in the static data directory\t (${totMessageReject})"
 calcres "${totshovel1}" "${totshovel2}" "${LGPFX}post\t (${totshovel1}) t_dd1 should have the same number of items as t_dd2\t (${totshovel2})"
 calcres "${totsarx}" "${tot2shov}" "${LGPFX}sarra\t (${totsarx}) should receive the same number of items as both post\t (${tot2shov})"
 calcres "${totsarp}" "${totshovel1}" "${LGPFX}sarra\t (${totsarp}) should publish the same number of items as one post\t (${totshovel1})"
