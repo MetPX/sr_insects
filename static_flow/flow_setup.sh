@@ -111,7 +111,6 @@ echo "check baseline mqtt broker state"
 echo "Initializing with sr_audit... takes a minute or two"
 
 if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-   export SR_DEV_APPNAME=sr3rs
    sr3rs --users declare
 elif [ "${sarra_py_version:0:1}" == "3" ]; then
     sr_action --users declare 
