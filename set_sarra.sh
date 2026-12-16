@@ -59,21 +59,21 @@ if [  "${SR_DEV_APPNAME}" = "sr3" -o ! "$sarra_rs_version" ]; then
     
     #IFS=.; read -a sarra_c_version <<<"${sarra_c_version}"
     #IFS=${OLDIFS}
+fi    
     
     
-    if [ ! "${SR_DEV_APPNAME}" ]; then
-        if [ "${sarra_rs_version}" ]; then
-            export SR_DEV_APPNAME=sr3rs
-        elif [[ "${sarra_py_version:0:1}" == "3" ]]; then
-            export SR_DEV_APPNAME=sr3
-        else
-            export SR_DEV_APPNAME=sarra
-        fi
+if [ ! "${SR_DEV_APPNAME}" ]; then
+    if [ "${sarra_rs_version}" ]; then
+        export SR_DEV_APPNAME=sr3rs
+    elif [[ "${sarra_py_version:0:1}" == "3" ]]; then
+        export SR_DEV_APPNAME=sr3
+    else
+        export SR_DEV_APPNAME=sarra
     fi
+fi
     
     echo "appname is: $SR_DEV_APPNAME (used to set conf and cache dirs.)"
     #echo "sarra python: $sarra_py_version, c $sarra_c_version"
     
     export sarra_py_version
     export sarra_c_version
-fi    

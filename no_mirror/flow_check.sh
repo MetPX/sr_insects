@@ -18,6 +18,7 @@ done
 set -- "${POSITIONAL[@]}"
 
 . ./flow_include.sh
+
 countall
 
 function summarize_performance {
@@ -250,7 +251,7 @@ calcres "${totsubu}" "${totsent}"  "${LGPFX}subscribe u_sftp_f60 (${totsubu}) sh
 calcres "${totsubcp}" "${totsent}" "${LGPFX}subscribe cp_f61\t (${totsubcp}) should download same number of items as ${LGPFX}sender (${totsent})"
 echo "                 | poll       routing |"
 
-if [ "${SR_DEV_APPNAME}" = "s3rs" ]; then
+if [ "${SR_DEV_APPNAME}" = "sr3rs" ]; then
     # sender creates 4 directories locally, that the poll has to create extra events to mirror.
     t5=$(( ${totfilesent:-0} + 4 ))
 else 
@@ -261,7 +262,7 @@ if [ "${totpoll_mirrored}" ]; then
     calcres "${totpoll1}" "${totpoll_mirrored}" "${LGPFX}poll sftp_f63\t (${totpoll_mirrored}) should see the same number of items as ${LGPFX}poll sftp_f62 posted\t (${totsent})"
 fi
 
-if [ "${SR_DEV_APPNAME}" = "s3rs" ]; then
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
     # subscribe is mirror=off, so no directories, subtract those events.
     t6=$(( ${totpoll1:-0} - 4 ))
 else
