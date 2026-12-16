@@ -19,6 +19,8 @@
 . ../flow_utils.sh
 
 echo "FIXME sarra_py_version=${sarra_py_version}"
+echo "FIXME sarra_rs_version=${sarra_rs_version}"
+
 export sarra_py_version=${sarra_py_version}
 
 testdocroot="$HOME/sarra_devdocroot"
@@ -63,21 +65,27 @@ mkdir -p "$HOME/.config/sarra" 2> /dev/null
 
 #flow_configs="`cd ${SR_CONFIG_EXAMPLES}; ls */*f[0-9][0-9].conf; ls */*f[0-9][0-9].inc`"
 flow_configs="`cd ${SR_TEST_CONFIGS}; ls */*f[0-9][0-9].inc; ls */*f[0-9][0-9].conf;`"
+flow_config_count="`echo $flow_configs | wc -w`"
 
 echo "Adding static flow test configurations..."
 if [ "$1" != "skipconfig" ]; then 
    cd ${SR_TEST_CONFIGS} ; cp -r *  ${HOME}/.config/sarra
    cd ..
-   if [ "${sarra_py_version:0:1}" == "3" ]; then
-      if [  "${sarra_py_version:5:2}" -ge "54" -o "${sarra_py_version:2:2}" -gt "00" ]; then
-          sr3 convert ${flow_configs}
-      else
-          for i in ${flow_configs}; do
-              sr3 convert $i
-          done
-      fi
+   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+        echo "RUST automation!"
+        sr3rs --wololo --dangerWillRobinson=${flow_config_count} convert ${flow_configs}
+        for c in ${flow_configs}; do
+           rm ${HOME}/.config/sarra/${c}
+        done
+    elif [ "${SR_DEV_APPNAME}" == "sr3" ]; then
+       if [  "${sarra_py_version:5:2}" -ge "54" -o "${sarra_py_version:2:2}" -gt "00" ]; then
+           SR_DEV_APPNAME=sr3 sr3 --wololo --dangerWillRobinson="${flow_config_count}" convert ${flow_configs}
+       else
+           for i in ${flow_configs}; do
+               SR_DEV_APPNAME=sr3 sr3 convert $i
+           done
+       fi
       for c in ${flow_configs}; do
-          echo rm ${HOME}/.config/sarra/${c}
           rm ${HOME}/.config/sarra/${c}
       done
    fi
@@ -95,7 +103,10 @@ count_of_checks=0
 # ensure users have exchanges:
 
 echo "Initializing with sr_audit... takes a minute or two"
-if [ "${sarra_py_version:0:1}" == "3" ]; then
+
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+   sr3rs --users declare
+elif [ "${SR_DEV_APPNAME}" == "sr3" ]; then
     sr_action --users declare
 else
     if [ ! "$SARRA_LIB" ]; then
@@ -170,7 +181,11 @@ echo $MAX_MESSAGES
 fi
 
 echo "starting to post: `date +${SR_DATE_FMT}`"
-if [ "${sarra_py_version:0:1}" == "3" ]; then
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+   POST=sr3rs_post
+   CPOST=sr3rs_post
+   LGPFX=''
+elif [ "${SR_DEV_APPNAME}" == "sr3" ]; then
    POST=sr3_post
    CPOST=sr3_cpost
    LGPFX=''
@@ -186,20 +201,23 @@ echo "Starting flow_post on: $testdocroot, saving pid in .flowpostpid"
 flowpostpid=$!
 
 if [ ! "$SARRA_LIB" ]; then
-    bash -c '$POST -c t_dd1_f00.conf ${SAMPLEDATA}' >$LOGDIR/post_t_dd1_f00_01.log 2>&1 &
-    bash -c '$POST -c t_dd2_f00.conf ${SAMPLEDATA}' >$LOGDIR/post_t_dd2_f00_01.log 2>&1 &
+    bash -c '$POST -c t_dd1_f00.conf ${SAMPLEDATA}' >$LOGDIR/${LGPFX}post_t_dd1_f00_01.log 2>&1 &
+    bash -c '$POST -c t_dd2_f00.conf ${SAMPLEDATA}' >$LOGDIR/${LGPFX}post_t_dd2_f00_01.log 2>&1 &
 else
-    "$SARRA_LIB"/sr_post.py -c t_dd1_f00.conf ${SAMPLEDATA} >$LOGDIR/post_t_dd1_f00_01.log 2>&1 &
-    "$SARRA_LIB"/sr_post.py -c t_dd2_f00.conf ${SAMPLEDATA} >$LOGDIR/post_t_dd2_f00_01.log 2>&1 &
+    "$SARRA_LIB"/sr_post.py -c t_dd1_f00.conf ${SAMPLEDATA} >$LOGDIR/${LGPFX}post_t_dd1_f00_01.log 2>&1 &
+    "$SARRA_LIB"/sr_post.py -c t_dd2_f00.conf ${SAMPLEDATA} >$LOGDIR/${LGPFX}post_t_dd2_f00_01.log 2>&1 &
 fi
 
-$CPOST -c pelle_dd1_f04.conf >$LOGDIR/cpost_pelle_dd1_f04_01.log 2>&1 &
-$CPOST -c pelle_dd2_f05.conf >$LOGDIR/cpost_pelle_dd2_f05_01.log 2>&1 &
+$CPOST -c pelle_dd1_f04.conf >$LOGDIR/${LGPFX}cpost_pelle_dd1_f04_01.log 2>&1 &
+$CPOST -c pelle_dd2_f05.conf >$LOGDIR/${LGPFX}cpost_pelle_dd2_f05_01.log 2>&1 &
 
 echo "posting complete: `date +${SR_DATE_FMT}`"
 
 echo "sr starting "
-if [ "${sarra_py_version:0:1}" == "3" ]; then
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+   sr3rs start
+   ret=$?
+elif [ "${SR_DEV_APPNAME}" == "sr3" ]; then
    sr3 start
    ret=$?
 else
@@ -215,7 +233,7 @@ else
    passed_checks=$((${passed_checks}+1))
 fi
 
-abit=20
+abit=120
 echo "waiting a bit $abit to let processing get started..."
 sleep $abit
 

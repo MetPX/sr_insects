@@ -10,12 +10,20 @@ function wait_retry {
 
 stalled=0
 stalled_value=-1
-retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2>/dev/null | sort -u | wc -l`"
+if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+    retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2>/dev/null | grep '^  {$' | wc -l`"
+else
+    retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2>/dev/null | sort -u | wc -l`"
+fi
+
 while [ $retry_msgcnt -gt 0 ]; do
         printf "${flow_test_name} Still %4s messages to retry, waiting...\n" "$retry_msgcnt"
         sleep 10
-        retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2> /dev/null | sort -u | wc -l`"
-
+        if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+            retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2>/dev/null | grep '^  {$' | wc -l`"
+        else
+            retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2>/dev/null | sort -u | wc -l`"
+        fi
         if [ "${stalled_value}" == "${retry_msgcnt}" ]; then
               stalled=$((stalled+1));
               if [ "${stalled}" == 5 ]; then
@@ -32,17 +40,35 @@ done
 }
 
 #queued_msgcnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=$(23); }; END { print t; };'`"
-queued_msgcnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=$2; }; END { print t; };'`"
-while [ $queued_msgcnt -gt 0 ]; do
-        queues_with_msgs="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ && ( $2 > 0 ) { print $1; };' | sed ':a;N;$!ba;s/\\n/, /g' `"
-        printf "Still %4s messages (in queues: %s) flowing, waiting...\n" "$queued_msgcnt" "$queues_with_msgs"
+if [ "${MQP}" = "mqtt" ]; then
+   baseline_message_count="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/retained messages/count'`"
+   echo "mosquitto baseline has ${baseline_message_count} messages"
+   queued_msgcnt="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/store/messages/count'`"
+else
+   baseline_message_count=0
+   queued_msgcnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=$2; }; END { print t; };'`"
+fi
+while [ "${queued_msgcnt:-0}" -gt "${baseline_message_count:-0}" ]; do
+        if [ "${MQP}" = "mqtt" ]; then
+            queues_with_msgs=""
+        else
+            queues_with_msgs="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ && ( $2 > 0 ) { print $1; };' | sed ':a;N;$!ba;s/\\n/, /g' `"
+        fi
+
+        remaining=$(( ${queued_msgcnt:-0} - ${baseline_message_count:-0} ))
+        printf "${flow_test_name} Still %4s messages (in queues: %s) flowing, waiting...\n" "$remaining" "$queues_with_msgs"
         sleep 10
-        queued_msgcnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=$2; }; END { print t; };'`"
+        if [ "${MQP}" = "mqtt" ]; then
+            baseline_message_count="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/retained messages/count'`"
+            queued_msgcnt="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/store/messages/count'`"
+        else
+            queued_msgcnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=$2; }; END { print t; };'`"
+        fi
 
         wait_retry
 done
 
-sleepytime=60
+sleepytime=180
 printf "\nwaiting $sleepytime for things to settle out\n"
 sleep $sleepytime
 

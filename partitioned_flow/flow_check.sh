@@ -29,7 +29,7 @@ function summarize_performance {
        best_fn=''
        printf "\n\t$i\n\n"
        for j in ${path}_${i}_*.log; do
-           msg="`grep ${pattern} ${j} | tail -1`"
+           msg="`grep -a ${pattern} ${j} | tail -1`"
            if [[ -z "$msg" ]]; then
                continue
            fi
@@ -48,7 +48,7 @@ function summarize_logs {
     printf "\n$1 Summary:\n"
     input_size=${#1}
     fcl="$LOGDIR"/flowcheck_$1_logged.txt
-    msg_counts=`grep -h -o "\[$1\] *.*" "$LOGDIR"/*.log | sort | uniq -c -w"$((input_size+20))" | sort -n -r`
+    msg_counts=`grep -a -h -o "\[$1\] *.*" "$LOGDIR"/*.log | sort | uniq -c -w"$((input_size+20))" | sort -n -r`
     echo '' > ${fcl}
 
     if [[ -z $msg_counts ]]; then
@@ -60,7 +60,7 @@ function summarize_logs {
             count=`echo ${msg_line} | awk '{print $1}'`
             msg=`echo ${msg_line} | sed "s/^ *[0-9]* \[$1\] *//g"`
             pattern="\[$1\] *${msg}"
-            filelist=($(grep -l ${pattern::$((input_size + 22))} "$LOGDIR"/*.log))
+            filelist=($(grep -a -l ${pattern::$((input_size + 22))} "$LOGDIR"/*.log))
             if [[ ${filelist[@]} ]]; then
                 first_filename=`basename ${filelist[0]} | sed 's/ /\n/g' | sed 's|.*\/||g' | sed 's/_[0-9][0-9]\.log\|.log//g' | uniq`
                 files_nb=${#filelist[@]}
@@ -70,13 +70,13 @@ function summarize_logs {
             fi
        done
        IFS=${backup_ifs}
-       result=`grep -c $1 ${fcl}`
+       result=`grep -a -c $1 ${fcl}`
        if [[ ${result} -gt 10 ]]; then
-           grep $1 ${fcl} | head | column -t -s $'\u2620' | cut -c -130
+           grep -a $1 ${fcl} | head | column -t -s $'\u2620' | cut -c -130
            echo
            echo "More than 10 TYPES OF $1S found... for the rest, have a look at $fcl for details"
        else
-           grep $1 ${fcl} | column -t -s $'\u2620' | cut -c -130
+           grep -a $1 ${fcl} | column -t -s $'\u2620' | cut -c -130
        fi
     fi
 }
@@ -90,9 +90,7 @@ function checktree {
   fi
 
   report=${SUMDIR}/`basename ${tree}`.txt
-  #if [ ! -f ${report} ]; then
-  (cd ${tree}; find . \! -type d | xargs md5sum ) > ${report}
-  #fi
+  (cd ${tree}; find . \! -type d | xargs md5sum ) | grep -v reject | sort > ${report}
 
 }
 
@@ -100,20 +98,23 @@ function logPermCheck {
     tno=$((${tno}+1))
 
     #looking into the configs for chmod_log commands if they exist
-    perms="`grep chmod_log config -r`"
-    file1=`grep chmod_log config -r | cut -f2 -d"/"`
-    file2=`grep chmod_log config -r | cut -f3 -d"/" | cut -f1 -d"."`
+    perms="`grep -a chmod_log config -r`"
+    file1=`grep -a chmod_log config -r | cut -f2 -d"/"`
+    file2=`grep -a chmod_log config -r | cut -f3 -d"/" | cut -f1 -d"."`
 
     #finding the log related to the config file
-    if [ "${sarra_py_version:0:1}" == "3" ]; then
+    if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+        path=$HOME/.cache/sr3rs/log/"$file1"_*.log
+    elif [ "${sarra_py_version:0:1}" == "3" ]; then
         path=$HOME/.cache/sr3/log/"$file1"_*.log
     else
         path=$HOME/.cache/sarra/log/sr_"$file1"_*.log
     fi
-    #printf "$path \n"
+    #printf "checking logs Permissions for: $path, they should match ${perms} \n"
 
     #checking if the perms from the config is reflected in the file
     fileperms=`stat -c "%a %n" $path`
+
     if [[ "$fileperms" == *"${perms: -3}"* ]]; then
         printf "test %d success: Log perms confirmed\n" $tno
         passedno=$((${passedno}+1))
@@ -139,7 +140,7 @@ function comparetree {
 }
 
 printf "checking trees...\n"
-checktree ../samples/data
+checktree ${SAMPLEDATA}
 checktree ${testdocroot}/downloaded_by_sub_amqp
 checktree ${testdocroot}/downloaded_by_sub_cp
 checktree ${testdocroot}/downloaded_by_sub_rabbitmqtt
@@ -155,19 +156,19 @@ checktree ${testdocroot}/cfr
 if [[ -z "$skip_summaries" ]]; then
     # PAS performance summaries
     printf "\nDownload Performance Summaries:\tLOGDIR=$LOGDIR\n"
-    summarize_performance shovel msg_total: rabbitmqtt_f22
-    summarize_performance subscribe file_total: cdnld_f21 amqp_f30 cfile_f44 u_sftp_f60 ftp_f70 q_f71
+    summarize_performance ${LGPFX}shovel msg_total: rabbitmqtt_f22
+    summarize_performance ${LGPFX}subscribe file_total: cdnld_f21 amqp_f30 cfile_f44 u_sftp_f60 ftp_f70 q_f71
 
     echo
     # MG shows retries
     echo
 
     if [[ ! "$SARRA_LIB" ]]; then
-       echo NB retries for subscribe amqp_f30 `grep Retrying "$LOGDIR"/subscribe_amqp_f30*.log | wc -l`
-       echo NB retries for sender    `grep Retrying "$LOGDIR"/sender*.log | wc -l`
+       echo NB retries for ${LGPFX}subscribe amqp_f30 `grep -a Retrying "$LOGDIR"/${LGPFX}subscribe_amqp_f30*.log | wc -l`
+       echo NB retries for ${LGPFX}sender    `grep -a Retrying "$LOGDIR"/${LGPFX}sender*.log | wc -l`
     else
-       echo NB retries for "$SARRA_LIB"/subscribe.py amqp_f30 `grep Retrying "$LOGDIR"/subscribe_amqp_f30*.log | wc -l`
-       echo NB retries for "$SARRA_LIB"/sender.py    `grep Retrying "$LOGDIR"/sender*.log | wc -l`
+       echo NB retries for "$SARRA_LIB"/${LGPFX}subscribe.py amqp_f30 `grep -a Retrying "$LOGDIR"/${LGPFX}subscribe_amqp_f30*.log | wc -l`
+       echo NB retries for "$SARRA_LIB"/${LGPFX}sender.py    `grep -a Retrying "$LOGDIR"/${LGPFX}sender*.log | wc -l`
     fi
 
     summarize_logs ERROR
@@ -192,9 +193,11 @@ printf "\t\tTEST RESULTS\n\n"
 logPermCheck
 
 echo "                 | content of subdirs of ${testdocroot} |"
+comparetree data downloaded_by_sub_amqp
 comparetree downloaded_by_sub_amqp downloaded_by_sub_cp
 comparetree downloaded_by_sub_cp downloaded_by_sub_rabbitmqtt
 comparetree downloaded_by_sub_rabbitmqtt downloaded_by_sub_u
+comparetree downloaded_by_sub_amqp recd_by_srpoll_test1
 comparetree downloaded_by_sub_u posted_by_shim
 comparetree downloaded_by_sub_amqp linked_by_shim
 comparetree posted_by_shim sent_by_tsource2send
@@ -219,50 +222,47 @@ fi
 tot2shov=$(( ${totshovel1} + ${totshovel2} ))
 t4=$(( ${totfileamqp}*4 ))
 
-justfilecount=$(( ${staticfilecount} - ${staticdircount} ))
-echo " source tree: total:${staticfilecount} files: ${justfilecount} directories:${staticdircount} rejected:${rejectfilecount}"
-
 echo "                 | dd.weather routing |"
-#calcres "${staticfilecount}" "${totshovel2}" "post\t count of posted files (${totshovel2}) should be same those in the static data directory\t (${staticfilecount})"
-#calcres "${rejectfilecount}" "${totshovel2rej}" "post\t count of rejected files (${totshovel2rej}) should be same those in the static data directory\t (${rejectfilecount})"
-calcres "${totshovel1}" "${totshovel2}" "post\t (${totshovel1}) t_dd1 should have the same number of items as t_dd2\t (${totshovel2})"
-calcres "${totsarx}" "${tot2shov}" "sarra\t (${totsarx}) should receive the same number of items as both post\t (${tot2shov})"
-calcres "${totsarp}" "${totshovel1}" "sarra\t (${totsarp}) should publish the same number of items as one post\t (${totshovel1})"
-calcres "${totwinnowed}" "${totshovel1}" "sarra\t (${totwinnowed}) should winnow the same number of items as one post\t (${totshovel1})"
+calcres "${staticfilecount}" "${totshovel2}" "${LGPFX}post\t count of posted files (${totshovel2}) should be same those in the static data directory\t (${staticfilecount})"
+calcres "${rejectfilecount}" "${totshovel2rej}" "${LGPFX}post\t count of rejected files (${totshovel2rej}) should be same those in the static data directory\t (${rejectfilecount})"
+calcres "${totshovel1}" "${totshovel2}" "${LGPFX}post\t (${totshovel1}) t_dd1 should have the same number of items as t_dd2\t (${totshovel2})"
+calcres "${totsarx}" "${tot2shov}" "${LGPFX}sarra\t (${totsarx}) should receive the same number of items as both post\t (${tot2shov})"
+calcres "${totsarp}" "${totshovel1}" "${LGPFX}sarra\t (${totsarp}) should publish the same number of items as one post\t (${totshovel1})"
+calcres "${totwinnowed}" "${totshovel1}" "${LGPFX}sarra\t (${totwinnowed}) should winnow the same number of items as one post\t (${totshovel1})"
 
 
 if [ "${SKIP_KNOWN_BAD}" ]; then
     echo "skipping known bad subscriber check."
 else
-    calcres "${totfileamqp}" "${staticfilecount}" "subscribe\t (${totfileamqp}) should rx the same number of items as in static tree\t (${staticfilecount})"
+    calcres "${totfileamqp}" "${totsarp}" "${LGPFX}subscribe\t (${totfileamqp}) should rx the same number of items as sarra published\t (${totsarp})"
 fi
 echo "                 | watch      routing |"
-calcres "${totwatch}" "${totfileamqp}"         "watch\t\t (${totwatch}) should be the same as subscribe amqp_f30\t\t  (${totfileamqp})"
-calcres "${totsent}" "${totwatch}" "sender\t\t (${totsent}) should publish the same number of items as watch  (${totwatch})"
-calcres "${totsubrmqtt}" "${totwatch}" "rabbitmqtt\t\t (${totsubrmqtt}) should download same number of items as watch  (${totwatch})"
-calcres "${totsubu}" "${totsent}"  "subscribe u_sftp_f60 (${totsubu}) should download same number of items as sender (${totsent})"
-calcres "${totsubcp}" "${totsent}" "subscribe cp_f61\t (${totsubcp}) should download same number of items as sender (${totsent})"
+calcres "${totwatch}" "${totfileamqp}"         "${LGPFX}watch\t\t (${totwatch}) should be the same as subscribe amqp_f30\t\t  (${totfileamqp})"
+calcres "${totsent}" "${totwatch}" "${LGPFX}sender\t\t (${totsent}) should publish the same number of items as ${LGPFX}watch  (${totwatch})"
+calcres "${totsubrmqtt}" "${totwatch}" "rabbitmqtt\t\t (${totsubrmqtt}) should download same number of items as ${LGPFX}watch  (${totwatch})"
+calcres "${totsubu}" "${totsent}"  "${LGPFX}subscribe u_sftp_f60 (${totsubu}) should download same number of items as ${LGPFX}sender (${totsent})"
+calcres "${totsubcp}" "${totsent}" "${LGPFX}subscribe cp_f61\t (${totsubcp}) should download same number of items as ${LGPFX}sender (${totsent})"
 echo "                 | poll       routing |"
-calcres "${totpoll1}" "${totsent}" "poll sftp_f62\t (${totpoll1}) should publish same number of items of sender sent\t (${totsent})"
+calcres "${totpoll1}" "${totsent}" "${LGPFX}poll sftp_f62\t (${totpoll1}) should publish same number of items of ${LGPFX}sender sent\t (${totsent})"
 if [ "${totpoll_mirrored}" ]; then
-    calcres "${totpoll1}" "${totpoll_mirrored}" "poll sftp_f63\t (${totpoll_mirrored}) should see the same number of items as poll sftp_f62 posted\t (${totsent})"
+    calcres "${totpoll1}" "${totpoll_mirrored}" "${LGPFX}poll sftp_f63\t (${totpoll_mirrored}) should see the same number of items as ${LGPFX}poll sftp_f62 posted\t (${totsent})"
 fi
-calcres "${totsubq}" "${totpoll1}" "subscribe q_f71\t (${totsubq}) should download same number of items as poll test1_f62 (${totpoll1})"
+calcres "${totsubq}" "${totpoll1}" "${LGPFX}subscribe q_f71\t (${totsubq}) should download same number of items as ${LGPFX}poll test1_f62 (${totpoll1})"
 echo "                 | flow_post  routing |"
-calcres "${totpost1}" "${totfilesent}" "post test2_f61\t (${totpost1}) should have the same number of files of sender \t (${totfilesent})"
-calcres "${totsubftp}" "${totpost1}" "subscribe ftp_f70\t (${totsubftp}) should have the same number of items as post test2_f61 (${totpost1})"
+calcres "${totpost1}" "${totfilesent}" "${LGPFX}post test2_f61\t (${totpost1}) should have the same number of files of ${LGPFX}sender \t (${totfilesent})"
+calcres "${totsubftp}" "${totpost1}" "${LGPFX}subscribe ftp_f70\t (${totsubftp}) should have the same number of items as ${LGPFX}post test2_f61 (${totpost1})"
 
-if [[ "${sarra_py_version}" > "3.00.25" ]]; then
+if [[ "${sarra_rs_version}" || "${sarra_py_version}" > "3.00.25" ]]; then
   
-    calcres "${totpost1}" "${totfileshimpost1}" "post test2_f61\t (${totpost1}) should post about the same number of files as shim_f63\t (${totfileshimpost1})"
-    calcres "${totpost1}" "${totlinkshimpost1}" "post test2_f61\t (${totpost1}) should post about the same number of links as shim_f63\t (${totlinkshimpost1})"
+    calcres "${totpost1}" "${totfileshimpost1}" "${LGPFX}post test2_f61\t (${totpost1}) should post about the same number of files as shim_f63\t (${totfileshimpost1})"
+    calcres "${totpost1}" "${totlinkshimpost1}" "${LGPFX}post test2_f61\t (${totpost1}) should post about the same number of links as shim_f63\t (${totlinkshimpost1})"
     # FIXME: the following test should be zero, but it isn't... in flakey it is zero, which is correct... very confusing. 
     #calcres "${staticdircount}" "${totlinkdirshimpost1}" "static tree\t (${staticdircount}) should have a post for every linked directories by shim_f63\t (${totlinkdirshimpost1})"
-    twostaticdir=$(( ${staticdircount} * 2 ))
+    twostaticdir=$(( ${staticdircount:-0} * 2 ))
     calcres "${twostaticdir}" "${totdirshimpost1}" "static tree\t (${staticdircount}) directories should be posted twice: for 1st copy and linked_dir by shim_f63\t (${totdirshimpost1})"
 else
     doubletotpost=$(( ${totpost1}*2 ))
-    calcres "${doubletotpost}" "${totshimpost1}" "post test2_f61\t (${totpost1}) should have about half the number of items as shim_f63\t (${totshimpost1})"
+    calcres "${doubletotpost}" "${totshimpost1}" "${LGPFX}post test2_f61\t (${totpost1}) should have about half the number of items as shim_f63\t (${totshimpost1})"
 fi
 
 echo "                 | py infos   routing |"
@@ -297,6 +297,9 @@ if [ "$MQP" == "amqp" ]; then
   zerowanted  "${messages_ready}" "${maxshovel}" "there should be no messages ready to be consumed but there are ${messages_ready}"
 fi
 
+if [ "${totwvip}" ]; then
+  calcres "${totwvip}" 1 "there should be 1 process in wVip state"
+fi
 
 echo "Overall ${flow_test_name} ${passedno} of ${tno} passed (sample size: $staticfilecount) !"
 
