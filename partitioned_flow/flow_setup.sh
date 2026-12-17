@@ -117,8 +117,12 @@ else
 fi
 
 # Check queues and exchanges
-qchk 15 "queues existing after 1st audit"
-xchk "exchanges for flow test created"
+if [ "${MQP}" = "amqp" ]; then
+    qchk 15 "queues existing after 1st audit"
+    xchk "exchanges for flow test created"
+else
+    qchk 6 "queues existing after 1st audit"
+fi
 
 if [ "$1" = "declare" ]; then
    exit 0

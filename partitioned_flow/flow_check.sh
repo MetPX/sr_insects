@@ -230,7 +230,9 @@ if [ "${SR_DEV_APPNAME}" = "sr3rs" ]; then
   # note:  200 is the blocksize used.
   # following adds up all the messages to reject, rather than just file count.
   totMessageReject="`ls -al ${SAMPLEDATA}/reject | awk ' BEGIN {tot=0;} /CACN/ { tot+=1+int($5/200); } END { print tot; } '`"
-  totMessagePost=="`ls -al ${SAMPLEDATA}/202* | awk ' BEGIN {tot=0;} /CACN/ { tot+=1+int($5/200); } END { print tot; } '`"
+  totFileMsgPost="`find ${SAMPLEDATA}/202* -type f | xargs ls -l | awk ' BEGIN {tot=0;} { tot+=1+int($5/200); } END { print tot; } '`"
+  totDirMsgPost="`find ${SAMPLEDATA}/202* -type d | wc -l`"
+  totMessagePost=$(( ${totFileMsgPost:-0} + ${totDirMsgPost:-0} ))
 else
   # sr3 gather, then filters, and partitions afterward.
   totMessageReject=${rejectfilecount}
@@ -265,7 +267,7 @@ echo "                 | flow_post  routing |"
 calcres "${totpost1}" "${totfilesent}" "${LGPFX}post test2_f61\t (${totpost1}) should have the same number of files of ${LGPFX}sender \t (${totfilesent})"
 calcres "${totsubftp}" "${totpost1}" "${LGPFX}subscribe ftp_f70\t (${totsubftp}) should have the same number of items as ${LGPFX}post test2_f61 (${totpost1})"
 
-if [[ "${sarra_rs_version}" || "${sarra_py_version}" > "3.00.25" ]]; then
+if [[ "${SR_DEV_APPNAME}" = "sr3rs" || "${sarra_py_version}" > "3.00.25" ]]; then
   
     calcres "${totpost1}" "${totfileshimpost1}" "${LGPFX}post test2_f61\t (${totpost1}) should post about the same number of files as shim_f63\t (${totfileshimpost1})"
     calcres "${totpost1}" "${totlinkshimpost1}" "${LGPFX}post test2_f61\t (${totpost1}) should post about the same number of links as shim_f63\t (${totlinkshimpost1})"
@@ -310,7 +312,9 @@ if [ "$MQP" == "amqp" ]; then
   zerowanted  "${messages_ready}" "${maxshovel}" "there should be no messages ready to be consumed but there are ${messages_ready}"
 fi
 
-if [ "${totwvip}" ]; then
+if [ "${totPollStopped}" == 2]; then 
+  printf "Polls are stopped, so no wVip"
+elif [ "${totwvip}" ]; then
   calcres "${totwvip}" 1 "there should be 1 process in wVip state"
 fi
 

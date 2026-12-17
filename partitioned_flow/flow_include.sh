@@ -33,12 +33,12 @@ function chkargs {
       printf "test %2d FAILURE: blank results! ${3}\n" ${tno}
       return 2
    fi
-   if [[ "${1}" -eq 0 ]]; then
+   if [[ "${1:-0}" == 0 ]]; then
       printf "test %2d FAILURE: no successful results! ${3}\n" ${tno}
       return 2
    fi
 
-   if [[ "${2}" -eq 0 ]]; then
+   if [[ "${2:-0}" == 0 ]]; then
       printf "test %2d FAILURE: no successful results, 2nd item! ${3}\n" ${tno}
       return 2
    fi
@@ -70,8 +70,8 @@ function calcres {
 
    res=0
 
-   mean=$(( (${1} + ${2}) / 2 ))
-   maxerr=$(( $mean / 1000 ))
+   mean=$(( ("${1:-0}"+"${2:-0}")/2 ))
+   maxerr=$(( ${mean:-0} / 1000 ))
 
    min=$(( $mean - $maxerr ))
    max=$(( $mean + $maxerr ))
@@ -227,12 +227,23 @@ function countall {
   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
       countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep directory | wc -l`"
       totdirwatch="${tot}"
+
+      # if running, 1 poll should be in wvip.
+      countthem "`${SR_DEV_APPNAME} status | grep -a 'wVip' | wc -l `"
+      totwvip="${tot}"
+
+      countthem "`${SR_DEV_APPNAME} status poll/sftp_f62 poll/sftp_f63 | grep -a 'stop' | wc -l `"
+      totPollStopped=${tot}
+
   elif [[ "${sarra_py_version}" > "3.00.52" ]]; then
       countthem "`grep -a 'after_post posted .* a directory with' ${LOGDIR}/${LGPFX}watch_f40_*.log | wc -l`"
       totdirwatch="${tot}"
 
       countthem "`${SR_DEV_APPNAME} status | grep -a 'wVip' | wc -l `"
       totwvip="${tot}"
+
+      countthem "`${SR_DEV_APPNAME} status poll/sftp_f62 poll/sftp_f63 | grep -a 'stop' | wc -l `"
+      totPollStopped=${tot}
 
   elif [[ "${sarra_py_version}" > "3.00.25" ]]; then
        countthem "`grep -a 'after_work directory ok' ${LOGDIR}/${LGPFX}watch_f40_*.log | awk ' { print $8; } ' | sort -u  | wc -l`"
@@ -407,7 +418,6 @@ function countall {
 
   if [[ "${sarra_rs_version}" || "${sarra_py_version}" > "3.00.25" ]]; then
       staticfilecount=$((${staticfilecount}+${staticdircount}))
-      echo "FIXME: yes dir events"
   else
       echo "FIXME: No dir events"
   fi
