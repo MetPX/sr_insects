@@ -40,6 +40,26 @@ done
 
 }
 
+# wait for post/t_dd* logs to be done.
+
+now="`date +%s`"
+fmtime="`stat -c %Y ${CACHEDIR}/log/post_t_dd1_f00_01.log`"
+how_old=$(( $now - $fmtime ))
+logfname=${CACHEDIR}/log/post_t_dd1_f00_01.log
+while [ ${how_old}  -lt 60 ]; do
+    countall
+    printf "Still posting...  post/t_dd1_f00: ${totshovel1} post/t_dd2_f00: ${totshovel2}\n"
+    sleep 30
+    now="`date +%s`"
+    fmtime="`stat -c %Y ${logfname}`"
+    how_old=$(( $now - $fmtime ))
+    if [ ${how_old} -ge 60 ]; then
+        logfname=${CACHEDIR}/log/post_t_dd2_f00_01.log
+        fmtime="`stat -c %Y ${logfname}`"
+        how_old=$(( $now - $fmtime ))
+    fi
+done
+
 #queued_msgcnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=$(23); }; END { print t; };'`"
 if [ ${MQP} = "mqtt" ]; then
    baseline_message_count="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/retained messages/count'`"
