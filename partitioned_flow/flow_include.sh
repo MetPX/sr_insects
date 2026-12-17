@@ -259,7 +259,10 @@ function countall {
   totmsgamqp="${tot}"
 
   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+	  countthem "`grep -aE 'written ok' "$LOGDIR"/${LGPFX}subscribe_amqp_f30_*.log | wc -l`"
+          totblockamqp=${tot}
 	  countthem "`grep -aE 'flow::log worked ok' "$LOGDIR"/${LGPFX}subscribe_amqp_f30_*.log | wc -l`"
+          totblockamqp=$(( ${totblockamqp:-0} + ${tot:-0} ))
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
 	  countthem "`grep -aE 'after_work (directory|downloaded) ok:' "$LOGDIR"/${LGPFX}subscribe_amqp_f30_*.log | wc -l`"
   else

@@ -248,6 +248,8 @@ calcres "${totwinnowed}" "${totshovel1}" "${LGPFX}sarra\t (${totwinnowed}) shoul
 
 if [ "${SKIP_KNOWN_BAD}" ]; then
     echo "skipping known bad subscriber check."
+elif [ "${SR_DEV_APPNAME}" = "sr3rs" ]; then
+    calcres "${totblockamqp}" "${totsarp}" "${LGPFX}subscribe\t (${totblockamqp}) should rx the same number of items as sarra published\t (${totsarp})"
 else
     calcres "${totfileamqp}" "${totsarp}" "${LGPFX}subscribe\t (${totfileamqp}) should rx the same number of items as sarra published\t (${totsarp})"
 fi
@@ -312,7 +314,7 @@ if [ "$MQP" == "amqp" ]; then
   zerowanted  "${messages_ready}" "${maxshovel}" "there should be no messages ready to be consumed but there are ${messages_ready}"
 fi
 
-if [ "${totPollStopped}" == 2]; then 
+if [[ "${totPollStopped}" = 2 ]]; then 
   printf "Polls are stopped, so no wVip"
 elif [ "${totwvip}" ]; then
   calcres "${totwvip}" 1 "there should be 1 process in wVip state"
