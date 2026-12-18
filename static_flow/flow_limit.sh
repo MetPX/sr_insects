@@ -60,41 +60,40 @@ while [ ${how_old}  -lt 60 ]; do
     fi
 done
 
+
+# wait for rabbitmq quiescence.
 #queued_msgcnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=$(23); }; END { print t; };'`"
-if [ ${MQP} = "mqtt" ]; then
-   baseline_message_count="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/retained messages/count'`"
-   echo "mosquitto baseline has ${baseline_message_count} messages"
-   queued_msgcnt="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/store/messages/count'`"
-else
-   baseline_message_count=0
-   queued_msgcnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=$2; }; END { print t; };'`"
-fi
-while [ "${queued_msgcnt:-0}" -gt ${baseline_message_count} ]; do
-        if [ ${MQP} = "mqtt" ]; then
-            queues_with_msgs=""
-        else
-            queues_with_msgs="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ && ( $2 > 0 ) { print $1; };' | sed ':a;N;$!ba;s/\\n/, /g' `"
-        fi
-
-        remaining=$(( ${queued_msgcnt:-0} - ${baseline_message_count:-0} ))
-        printf "${flow_test_name} Still %4s messages (in queues: %s) flowing, waiting...\n" "$remaining" "$queues_with_msgs"
+queued_msgcnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=$2; }; END { print t; };'`"
+while [ "${queued_msgcnt:-0}" -gt 0 ]; do
+        queues_with_msgs="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ && ( $2 > 0 ) { print $1; };' | sed ':a;N;$!ba;s/\\n/, /g' `"
+        printf "${flow_test_name} rabbitmq broker Still %4s messages (in queues: %s) flowing, waiting...\n" "$queued_msgcnt" "$queues_with_msgs"
         sleep 10
-        if [ ${MQP} = "mqtt" ]; then
-            baseline_message_count="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/retained messages/count'`"
-            queued_msgcnt="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/store/messages/count'`"
-        else
-            queued_msgcnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=$2; }; END { print t; };'`"
-        fi
-
+        queued_msgcnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=$2; }; END { print t; };'`"
         wait_retry
 done
+echo "rabbitmq broker presumed quiescent"
+
+# wait for mosquitto quiescence
+baseline_message_count="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/retained messages/count'`"
+echo "mosquitto baseline has ${baseline_message_count} messages"
+queued_msgcnt="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/store/messages/count'`"
+messages_left=$(( ${queued_msgcnt:-0} - ${baseline_message_count:-0} ))
+while [ "${messages_left:-0}" -gt 1 ]; do
+    printf "${flow_test_name}, mosquitto broker Still %4s messages flowing, waiting...\n" "${messages_left:-0}"
+    wait_retry
+    sleep 10
+    queued_msgcnt="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/store/messages/count'`"
+    baseline_message_count="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/retained messages/count'`"
+    messages_left=$(( ${queued_msgcnt:-0} - ${baseline_message_count:-0} ))
+done
+echo "mosquitto broker presumed quiescent"
+
 
 sleepytime=180
 printf "\nwaiting $sleepytime for things to settle out\n"
 sleep $sleepytime
 
 date +'%s' >"${LOGDIR}/timestamp_end.txt"
-
 
 
 printf "\n\nflow test ${flow_test_name} stopped. \n\n"
