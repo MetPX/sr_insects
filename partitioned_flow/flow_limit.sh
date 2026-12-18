@@ -75,13 +75,15 @@ echo "rabbitmq broker presumed quiescent"
 baseline_message_count="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/retained messages/count'`"
 echo "mosquitto baseline has ${baseline_message_count} messages"
 queued_msgcnt="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/store/messages/count'`"
-while [ "${queued_msgcnt:-0}" -gt ${baseline_message_count} ]; do
-    remaining=$(( ${queued_msgcnt:-0} - ${baseline_message_count:-0} ))
+remaining=$(( ${queued_msgcnt:-0} - ${baseline_message_count:-0} ))
+
+while [ "${remaining:-0}" -gt 5 ]; do
     printf "${flow_test_name}, mosquitto broker Still %4s messages flowing, waiting...\n" "${remaining:-0}"
     wait_retry
+    sleep 10
     queued_msgcnt="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/store/messages/count'`"
     baseline_message_count="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/retained messages/count'`"
-    sleep 10
+    remaining=$(( ${queued_msgcnt:-0} - ${baseline_message_count:-0} ))
 done
 echo "mosquitto broker presumed quiescent"
 
