@@ -37,6 +37,9 @@ if [ -d $LOGDIR ]; then
     fi
 fi
 
+copy_test_to_flow
+
+
 date +'%s' >"${LOGDIR}/timestamp_start.txt"
 
 if [ ! -d "$testdocroot" ]; then

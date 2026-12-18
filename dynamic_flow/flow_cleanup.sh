@@ -8,6 +8,8 @@ export TESTDIR="`pwd`"
 flowlogcleanup="$LOGDIR/flowcleanup_f99.log"
 touch $flowlogcleanup
 
+update_ui_from_flow
+
 if [ "${sarra_rs_version}" -o "${sarra_py_version:0:1}" == "3" ]; then
     flow_configs="`cd $CONFDIR; ls */*f[0-9][0-9].conf 2>/dev/null; ls poll/pulse.conf 2>/dev/null`"
     flow_includes="`cd $CONFDIR; ls */*f[0-9][0-9].inc 2>/dev/null; ls poll/pulse.conf 2>/dev/null`"

@@ -139,6 +139,8 @@ qchk 18 "queues existing after 1st audit"
 
 xchk "exchanges for flow test created"
 
+copy_test_ui_to_flow
+
 if [ "$1" = "declare" ]; then
    exit 0
 fi

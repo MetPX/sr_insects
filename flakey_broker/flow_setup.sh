@@ -107,6 +107,7 @@ elif [ "${sarra_py_version:0:1}" == "3" ]; then
    done
 fi
 
+copy_test_ui_to_flow
 
 if [ "$1" == "config" ]; then
     exit 0

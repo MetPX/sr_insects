@@ -15,6 +15,8 @@ else
 fi
 flow_configs="`echo ${flow_configs} | tr '\n' ' '`"
 
+update_ui_from_flow
+
 echo remove x attributes added by post then calculating checksums. in ${SAMPLEDATA}
 if [ `find ${SAMPLEDATA} -type f | xargs xattr -l|wc -l` ]; then 
   find ${SAMPLEDATA} -type f | xargs xattr -d user.sr_mtime >&/dev/null
@@ -156,6 +158,7 @@ if [ -f .httpdocroot ]; then
       rm -rf $httpdr
    fi
 fi
+
 
 #sanity_pids="`ps ax | grep -v awk | awk '/while true; do ${SR_DEV_APPNAME} sanity; sleep/ { print $1; }'`"
 #if [ "${sanity_pids}" ]; then

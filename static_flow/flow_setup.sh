@@ -94,6 +94,9 @@ if [ "$1" != "skipconfig" ]; then
 
 fi
 
+copy_test_ui_to_flow
+
+
 if [ "$1" == "config" ]; then
     exit 0
 fi

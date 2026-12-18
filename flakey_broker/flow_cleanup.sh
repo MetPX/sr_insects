@@ -15,6 +15,8 @@ fi
 
 flow_configs="`echo ${flow_configs} | tr '\n' ' '`"
 
+update_ui_from_flow
+
 echo remove x attributes added by post then calculating checksums. in ${SAMPLEDATA}
 if [ `find ${SAMPLEDATA} -type f | xargs xattr -l|wc -l` ]; then 
     find ${SAMPLEDATA} -type f | xargs xattr -d user.sr_mtime >&/dev/null

@@ -40,6 +40,41 @@ if [ ! "${SR_DEV_APPNAME}" ]; then
     fi
 fi
 
+function copy_test_ui_to_flow {
+
+    printf "Installing UI node diagram for updates"
+    if [ ! -d "${SR_TEST_CONFIGS}/ui" ]; then
+         return
+    fi
+    tcuf=${SR_TEST_CONFIG}/ui/node_positions.json
+    icuf=~/.config/${SR_DEV_APPNAME}/ui/node_positions.json
+    if [ ! -f "${tcuf}" ]; then
+         return
+    fi 
+    if [ ! -d "${icud}" ]; then
+         mkdir -p "${icud}"
+    fi
+    cp ${tcuf} ${icuf}
+}
+
+function update_ui_from_flow {
+    
+    printf "Saving UI node diagram changes"
+    if [ ! -d "${SR_TEST_CONFIGS}/ui" ]; then
+        mkdir -p ${SR_TEST_CONFIGS}/ui
+    fi
+    tcuf=${SR_TEST_CONFIGS}/ui/node_positions.json
+    icuf=${HOME}/.config/${SR_DEV_APPNAME}/ui/node_positions.json
+
+    icud="`dirname $icuf`"
+    if [ ! -d "${icud}" ]; then
+        return
+    fi
+    if [ "`sum $tcuf|awk '{print $1;};'`" != "`sum $icuf|awk '{print $1;};'`" ]; then
+        cp $icuf $tcuf
+    fi
+}
+
 export SR_DATE_FMT='%Y%m%dT%H%M%s'
 NODENAME="`hostname -s`"
 
