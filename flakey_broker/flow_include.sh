@@ -360,14 +360,27 @@ function countall {
   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
        countthem "`grep -a 'flow posting message' $srposterlog | grep -v shim | wc -l`"
        totpost1="${tot}"
-       grep -a '\[INFO\] shim published:' $srposterlog | grep shim >$shimpostlog
 
-       countthem "`grep -a '\[INFO\] shim published:' $srposterlog | grep -v \"link\" | grep -v \"directory\" | wc -l`"
+       countthem "`grep -a 'SR3RS_SHIM_EVENT kind=' $srposterlog | wc -l`" 
+       totshimpost1="${tot}"
+
+       countthem "`grep -a 'flow posting message' $srposterlog | grep -v shim | wc -l`"
+       totpost1="${tot}"
+
+       countthem "`grep -a 'SR3RS_SHIM_EVENT kind=sha512 ' $srposterlog | wc -l`"
        totfileshimpost1="${tot}"
-       countthem "`grep -a '\[INFO\] shim published:' $srposterlog | grep \"link\" | grep -v \"directory\" | wc -l`"
+
+       countthem "`grep -a 'SR3RS_SHIM_EVENT kind=link ' $srposterlog | wc -l`"
        totlinkshimpost1="${tot}"
-       countthem "`grep -a '\[INFO\] shim published:' $srposterlog | grep \"link\" | grep \"directory\" | wc -l`"
-       totlinkdirshimpost1="${tot}"
+
+       #symlinks to directories, not shown by current output of shim library.
+       #countthem "`grep -a 'SR3RS_SHIM_EVENT kind=directory ' $srposterlog | wc -l`"
+       #totlinkdirshimpost1="${tot}"
+   
+       # unknown reason the linkdir one comes out zero when in a single quoted line... so make a file and wc that.
+       grep -a 'SR3RS_SHIM_EVENT kind=directory ' $srposterlog  >${LOGDIR}/linkdirshimposts.log
+       countthem "`wc -l <${LOGDIR}/linkdirshimposts.log`"
+       totdirshimpost1="${tot}"
 
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
        countthem "`grep -a 'log after_post posted' $srposterlog | grep -v shim | wc -l`"
@@ -376,6 +389,19 @@ function countall {
 
        countthem "`grep -a '\[INFO\] shim published:' $srposterlog | grep shim | wc -l`"
        totshimpost1="${tot}"
+       countthem "`grep -a -v \"link\" ${shimpostlog} | grep -a -v \"directory\" | wc -l`"
+       totfileshimpost1="${tot}"
+       countthem "`grep -a \"link\" ${shimpostlog} | grep -a -v \"directory\" | wc -l`"
+       totlinkshimpost1="${tot}"
+
+
+       grep -a \"link\" ${shimpostlog} | grep -a \"directory\" >${LOGDIR}/totlinkdirshimpost.log
+       countthem "`wc -l <${LOGDIR}/totlinkdirshimpost.log`"
+       totlinkdirshimpost1="${tot}"
+
+       grep -a \"directory\" ${shimpostlog} | grep -a -v \"link\" >${LOGDIR}/totdirshimpost1.log
+       countthem "`wc -l <${LOGDIR}/totdirshimpost1.log`"
+       totdirshimpost1="${tot}"
   else
        countthem "`grep -a '\[INFO\] post_log notice' $srposterlog | grep -v shim | wc -l`"
        totpost1="${tot}"
@@ -386,19 +412,6 @@ function countall {
   fi
 
 
-  countthem "`grep -a -v \"link\" ${shimpostlog} | grep -a -v \"directory\" | wc -l`"
-  totfileshimpost1="${tot}"
-  countthem "`grep -a \"link\" ${shimpostlog} | grep -a -v \"directory\" | wc -l`"
-  totlinkshimpost1="${tot}"
-
-
-  grep -a \"link\" ${shimpostlog} | grep -a \"directory\" >${LOGDIR}/totlinkdirshimpost.log
-  countthem "`wc -l <${LOGDIR}/totlinkdirshimpost.log`"
-  totlinkdirshimpost1="${tot}"
-
-  grep -a \"directory\" ${shimpostlog} | grep -a -v \"link\" >${LOGDIR}/totdirshimpost1.log
-  countthem "`wc -l <${LOGDIR}/totdirshimpost1.log`"
-  totdirshimpost1="${tot}"
 
   totshimpost=$((${totfileshimpost1}+${totlinkshimpost1}+${totdirshimpost1}))
 

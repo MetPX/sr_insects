@@ -1,1 +1,1 @@
-../flakey_broker/flow_post.sh
+../static_flow/flow_post.sh

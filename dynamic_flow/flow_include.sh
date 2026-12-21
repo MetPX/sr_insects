@@ -513,8 +513,14 @@ function countall {
   totpoll1="${tot}"
 
   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+       countthem "`grep -a 'flow posting message' $srposterlog | grep -v directory | wc -l`"
+       totfilepost1=${tot}
+
        countthem "`grep -a 'flow posting message' $srposterlog | grep -v shim | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
+       countthem "`grep -a 'log after_post posted' $srposterlog | grep -v shim | grep -v directory | wc -l`"
+       totfilepost1=${tot}
+
        countthem "`grep -a 'log after_post posted' $srposterlog | grep -v shim | wc -l`"
   else
        countthem "`grep -a '\[INFO\] post_log notice' $srposterlog | grep -v shim | wc -l`"
@@ -522,9 +528,12 @@ function countall {
   totpost1="${tot}"
 
   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-      countthem "`grep -a '\[INFO\] shim published:' $srposterlog | grep shim | grep -v directory | wc -l`"
+      countthem "`grep -a 'SR3RS_SHIM_EVENT kind=' $srposterlog | wc -l`"
       totshimpost1="${tot}"
 
+      countthem "`grep -a 'SR3RS_SHIM_EVENT kind=sha512 ' $srposterlog | wc -l`"
+      totfileshimpost1="${tot}"
+  
       countthem "`grep -a 'flow posting message' "$LOGDIR"/sarra_download_f20_*.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
       countthem "`grep -a '\[INFO\] shim published:' $srposterlog | grep shim | wc -l`"

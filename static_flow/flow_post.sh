@@ -3,10 +3,6 @@
 # script to be started by flow_setup.sh which runs sr_post in the background.
 . ../set_sarra.sh
 
-
-#adding libcshim posting as well.
-# change LD_PRELOAD with path to libsrshim if not using system one
-export SR_POST_CONFIG="$CONFDIR/post/shim_f63.conf"
 # The directory we run the flow test scripts in...
 tstdir="`pwd`"
 httpdocroot=`cat $tstdir/.httpdocroot`
@@ -78,7 +74,21 @@ function do_sr_post {
    else
 	   lib_version="1.0.0"
    fi
-   if [ "${POST:2:1}" == "3" ]; then
+
+   if [ "${SR_DEV_APPNAME}" = "sr3rs" ]; then
+       export SR_SHIMDEBUG=99
+
+       #adding libcshim posting as well.
+       # change LD_PRELOAD with path to libsrshim if not using system one
+       export SR_POST_CONFIG="shim_f63"
+
+       if [ -r /usr/lib/libsr3rs_shim.so.0 ]; then
+           export SHIMLIB="libsr3rs_shim.so"
+       else
+           export LD_LIBRARY_PATH="$HOME/.local/lib/sr3rs${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+           export SHIMLIB="$HOME/.local/lib/sr3rs/libsr3rs_shim.so"
+       fi
+   elif [ "${POST:2:1}" == "3" ]; then
       SHIMLIB="libsr3shim.so.${lib_version}"
    else
       SHIMLIB="libsrshim.so.${lib_version}"
