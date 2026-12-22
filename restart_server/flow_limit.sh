@@ -208,10 +208,34 @@ while [ $queued_msgcnt -gt 0 ]; do
         queued_msgcnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=$2; }; END { print t; };'`"
 done
 
-need_to_wait="`grep heartbeat config/*/*.conf| awk ' BEGIN { h=0; } { if ( $2 > h ) h=$2;  } END { print h*3; }; '`"
-echo "No messages left in queues... wait 3* maximum heartbeat ( ${need_to_wait} ) of any configuration to be sure it is finished."
 
-sleep ${need_to_wait}
+for tree in $testdocroot/downloaded_by_sub_amqp $testdocroot/downloaded_by_sub_u $testdocroot/sent_by_tsource2send $testdocroot/recd_by_srpoll_test1 $testdocroot/posted_by_srpost_test2 $testdocroot/posted_by_shim $testdocroot/cfr $testdocroot/cfile
+do
+    # Wait until the tree's newest filesystem change is at least 60 seconds old.
+    # Include directories so an empty-but-existing output tree can become quiet.
+    if [ ! -d "$tree" ]; then
+        printf "tree %s does not exist\n" "$tree" >&2
+        exit 1
+    fi
+    while true; do
+        newest_ctime=$(find "$tree" -printf '%C@\n' 2>/dev/null | \
+            awk 'BEGIN { newest = 0 } $1 > newest { newest = $1 } END { if (newest) printf "%.0f\n", int(newest) }')
+        now=$(date +%s)
+        if [ -n "$newest_ctime" ]; then
+            how_old=$((now - newest_ctime))
+        else
+            how_old=0
+        fi
+        if [ "$how_old" -ge 60 ]; then
+            break
+        fi
+        printf "tree ${tree} still changing, newest files is ${how_old} seconds old. \n"
+        sleep 10
+    done
+    printf "tree: ${tree} looks quiet now.\n"
+done
+
+
 
 date +'%s' >"${LOGDIR}/timestamp_end.txt"
 
