@@ -37,7 +37,7 @@ if [ -d $LOGDIR ]; then
     fi
 fi
 
-copy_test_to_flow
+copy_test_ui_to_flow
 
 
 date +'%s' >"${LOGDIR}/timestamp_start.txt"

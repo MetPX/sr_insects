@@ -1,214 +1,214 @@
 {
-  "ftp_f70": [
-    549.36255,
-    1047.2354
-  ],
-  "exchange:xs_tsource_post": [
-    599.9934,
-    893.1865
-  ],
-  "__sr3rs_ui_graph_view_offset": [
-    214.63281,
-    173.86328
-  ],
-  "mirror_f80": [
-    329.28217,
-    1042.1249
-  ],
-  "rabbitmqtt_f31": [
-    837.16284,
-    1215.0186
-  ],
   "storage:/home/peter/sarra_devdocroot/posted_by_srpost_test2": [
-    523.9415,
-    1148.0848
+    761.26807,
+    1070.398
+  ],
+  "veille_f34": [
+    -75.25206,
+    938.31384
+  ],
+  "ftp_f70": [
+    761.3987,
+    931.0107
   ],
   "__sr3rs_ui_graph_view_zoom": [
-    0.8805144,
+    0.6824894,
     0.0
-  ],
-  "tsource2send_f50": [
-    1179.8215,
-    969.54443
-  ],
-  "t_dd1_f00": [
-    636.1907,
-    112.26971
-  ],
-  "exchange:xs_tsource_output": [
-    1093.9354,
-    1106.3315
-  ],
-  "exchange:xcpublic": [
-    -137.20831,
-    1028.5518
-  ],
-  "exchange:xs_tsource": [
-    972.66895,
-    917.7091
-  ],
-  "download_f20": [
-    459.1651,
-    378.04596
-  ],
-  "storage:/home/peter/sarra_devdocroot/downloaded_by_sub_cp": [
-    988.8646,
-    1382.542
-  ],
-  "cp_f61": [
-    1023.4865,
-    1221.9176
-  ],
-  "exchange:xcvan01": [
-    8.430754,
-    322.32425
-  ],
-  "storage:/home/peter/sarra_devdocroot": [
-    466.55994,
-    598.66736
-  ],
-  "f40": [
-    959.53235,
-    825.50385
-  ],
-  "storage:/home/peter/Sarracenia/bugs/samples/data": [
-    507.927,
-    -34.609337
-  ],
-  "exchange:xs_tsource_shim": [
-    280.78226,
-    888.1244
-  ],
-  "xvan_f15": [
-    125.77602,
-    477.50082
-  ],
-  "test2_f61": [
-    601.9116,
-    748.0829
-  ],
-  "tsarra_f20": [
-    550.4028,
-    227.48332
-  ],
-  "cfile_f44": [
-    -52.611225,
-    1148.5675
-  ],
-  "exchange:xs_mqtt_public": [
-    707.39276,
-    1115.0552
-  ],
-  "storage:/home/peter/sarra_devdocroot/cfr": [
-    121.53403,
-    878.20355
-  ],
-  "storage:/home/peter/sarra_devdocroot/mirror": [
-    339.97266,
-    1141.5629
-  ],
-  "exchange:xcvan00": [
-    -134.42076,
-    313.40335
-  ],
-  "storage:/home/peter/sarra_devdocroot/recd_by_srpoll_test1": [
-    1371.1732,
-    1451.237
-  ],
-  "exchange:xflow_public": [
-    622.9372,
-    505.815
-  ],
-  "xvan_f14": [
-    13.204584,
-    474.12772
-  ],
-  "sftp_f62": [
-    1589.2401,
-    1230.3904
-  ],
-  "shim_f63": [
-    301.28223,
-    738.6252
-  ],
-  "rabbitmqtt_f22": [
-    736.9269,
-    989.3214
-  ],
-  "cdnld_f21": [
-    115.76111,
-    728.55383
-  ],
-  "q_f71": [
-    1363.0343,
-    1358.6699
-  ],
-  "storage:/home/peter/sarra_devdocroot/cfile": [
-    -62.662937,
-    1275.8542
-  ],
-  "pelle_dd1_f04": [
-    -66.9208,
-    170.90352
-  ],
-  "t_dd2_f00": [
-    805.1826,
-    116.60866
-  ],
-  "storage:/home/peter/sarra_devdocroot/downloaded_by_sub_rabbitmqtt": [
-    773.87976,
-    1355.6804
-  ],
-  "exchange:xs_tsource_poll": [
-    1547.0271,
-    1321.6357
-  ],
-  "amqp_f30": [
-    723.4809,
-    600.8893
-  ],
-  "exchange:xsarra": [
-    754.05255,
-    229.79024
   ],
   "__sr3rs_ui_hierarchical_layout_version": [
     5.0,
     0.0
   ],
+  "storage:/home/peter/sarra_devdocroot/mirror": [
+    1011.67377,
+    1148.4965
+  ],
+  "sftp_f62": [
+    785.3926,
+    1467.9828
+  ],
+  "cdnld_f21": [
+    117.22062,
+    723.12036
+  ],
+  "exchange:xcpublic": [
+    -76.55139,
+    1031.0791
+  ],
+  "storage:/home/peter/sarra_devdocroot/downloaded_by_sub_amqp": [
+    272.32147,
+    821.4452
+  ],
+  "amqp_f30": [
+    284.7621,
+    722.333
+  ],
+  "tsource2send_f50": [
+    590.52783,
+    1210.0677
+  ],
+  "xvan_f14": [
+    -28.584229,
+    498.31232
+  ],
+  "q_f71": [
+    914.6485,
+    1683.9573
+  ],
+  "f40": [
+    593.398,
+    921.29285
+  ],
+  "exchange:xs_tsource_shim": [
+    1023.2228,
+    775.24756
+  ],
+  "xvan_f15": [
+    104.6651,
+    493.9929
+  ],
   "sftp_f63": [
-    1437.4165,
-    1224.6566
+    1074.7866,
+    1468.5894
+  ],
+  "shim_f63": [
+    1023.8724,
+    579.62445
+  ],
+  "storage:${SAMPLEDATA}": [
+    465.05365,
+    -87.83644
+  ],
+  "exchange:xcsarra": [
+    41.891422,
+    603.8893
+  ],
+  "storage:/home/peter/sarra_devdocroot/recd_by_srpoll_test1": [
+    924.28644,
+    1779.5884
+  ],
+  "storage:/home/peter/sarra_devdocroot/downloaded_by_sub_rabbitmqtt": [
+    163.94476,
+    1628.7239
+  ],
+  "storage:/home/peter/sarra_devdocroot/downloaded_by_sub_u": [
+    589.49866,
+    1638.9259
+  ],
+  "__sr3rs_ui_graph_view_offset": [
+    197.3086,
+    174.91016
+  ],
+  "exchange:xsarra": [
+    683.49475,
+    241.64772
+  ],
+  "exchange:xs_tsource_output": [
+    504.64142,
+    1346.8549
+  ],
+  "cp_f61": [
+    434.19278,
+    1462.4409
+  ],
+  "mirror_f80": [
+    1016.9777,
+    979.959
+  ],
+  "cfile_f44": [
+    21.422667,
+    1148.5675
+  ],
+  "exchange:xs_tsource": [
+    594.393,
+    1065.1376
+  ],
+  "tsarra_f20": [
+    475.18283,
+    284.67728
+  ],
+  "storage:/home/peter/sarra_devdocroot/sent_by_tsource2send": [
+    819.57697,
+    1278.3553
+  ],
+  "exchange:xs_mqtt_public": [
+    356.30997,
+    1345.842
+  ],
+  "download_f20": [
+    385.8292,
+    409.83154
+  ],
+  "u_sftp_f60": [
+    609.78064,
+    1465.3575
+  ],
+  "exchange:xflow_public": [
+    329.62897,
+    561.77747
+  ],
+  "exchange:xcvan01": [
+    117.69584,
+    259.683
+  ],
+  "storage:/home/peter/sarra_devdocroot/cfr": [
+    73.07172,
+    866.0729
+  ],
+  "pelle_dd2_f05": [
+    126.188065,
+    119.61798
+  ],
+  "t_dd1_f00": [
+    622.3755,
+    136.20303
+  ],
+  "storage:/home/peter/sarra_devdocroot/downloaded_by_sub_cp": [
+    399.57104,
+    1623.0653
+  ],
+  "pelle_dd1_f04": [
+    -25.653019,
+    113.73667
   ],
   "__sr3rs_ui_show_storage": [
     1.0,
     0.0
   ],
-  "storage:/home/peter/sarra_devdocroot/sent_by_tsource2send": [
-    1346.6023,
-    1095.7858
+  "exchange:xcvan00": [
+    -25.820774,
+    256.5652
   ],
-  "u_sftp_f60": [
-    1199.0742,
-    1224.8342
+  "rabbitmqtt_f31": [
+    178.35518,
+    1462.3474
   ],
-  "exchange:xcsarra": [
-    55.614143,
-    591.71533
+  "exchange:xs_tsource_poll": [
+    970.8983,
+    1571.1722
   ],
-  "storage:/home/peter/sarra_devdocroot/downloaded_by_sub_amqp": [
-    919.24457,
-    692.76965
+  "rabbitmqtt_f22": [
+    370.15826,
+    1201.5712
   ],
-  "pelle_dd2_f05": [
-    89.65413,
-    172.67552
+  "t_dd2_f00": [
+    745.24457,
+    135.83548
   ],
-  "veille_f34": [
-    -103.589554,
-    891.36536
+  "test2_f61": [
+    632.08887,
+    639.8095
   ],
-  "storage:/home/peter/sarra_devdocroot/downloaded_by_sub_u": [
-    1178.7924,
-    1398.4026
+  "exchange:xs_tsource_post": [
+    629.0074,
+    779.13336
+  ],
+  "storage:/home/peter/sarra_devdocroot": [
+    734.3039,
+    458.80154
+  ],
+  "storage:/home/peter/sarra_devdocroot/cfile": [
+    0.33025718,
+    1261.4712
   ]
 }

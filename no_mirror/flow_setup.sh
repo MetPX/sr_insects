@@ -27,6 +27,7 @@ sftpuser=`whoami`
 flowsetuplog="$LOGDIR/flowsetup_f00.log"
 
 
+
 if [ -d $LOGDIR ]; then
     logs2remove=$(find "$LOGDIR" -iname "*.txt" -o -iname "*f[0-9][0-9]*.log")
     if [ ! -z "$logs2remove" ]; then
@@ -89,6 +90,8 @@ if [ "$1" != "skipconfig" ]; then
           rm ${HOME}/.config/sarra/${c}
       done
    fi
+
+   copy_test_ui_to_flow
 
    if [ "$1" == "config" ]; then
        exit 0
