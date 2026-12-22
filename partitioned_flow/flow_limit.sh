@@ -87,13 +87,27 @@ while [ "${remaining:-0}" -gt 5 ]; do
 done
 echo "mosquitto broker presumed quiescent"
 
+for tree in $testdocroot/downloaded_by_sub_amqp $testdocroot/downloaded_by_sub_u $testdocroot/sent_by_tsource2send $testdocroot/recd_by_srpoll_test1 $testdocroot/posted_by_srpost_test2 $testdocroot/posted_by_shim $testdocroot/cfr $testdocroot/cfile
+do
+    # find the newest file in the tree.
+    newest_file="`find ${tree} -type f | xargs ls -al --time-style full-iso | cut --characters=33- | sort | tail -1 | awk '{print $4;}'`"
+    fmtime="`stat -c %Y ${newest_file}`"
+    now="`date +%s`"
+    how_old=$(( $now - $fmtime ))
+    while [ ${how_old}  -lt 60 ]
+    do
+        printf "tree ${tree} still changing \n"
+        sleep 10
+        newest_file="`find ${tree} -type f | xargs ls -al | cut --characters=33- | sort | tail -1 | awk '{print $4;}'`"
+        fmtime="`stat -c %Y ${newest_file}`"
+        now="`date +%s`"
+        how_old=$(( $now - $fmtime ))
+   done
+   printf "tree: ${tree} looks quiet now.\n"
+done
 
-sleepytime=180
-printf "\nwaiting $sleepytime for things to settle out\n"
-sleep $sleepytime
 
 date +'%s' >"${LOGDIR}/timestamp_end.txt"
-
 
 
 printf "\n\nflow test ${flow_test_name} stopped. \n\n"

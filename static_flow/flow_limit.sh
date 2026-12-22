@@ -42,24 +42,29 @@ done
 
 # wait for post/t_dd* logs to be done.
 
-now="`date +%s`"
-fmtime="`stat -c %Y ${CACHEDIR}/log/post_t_dd1_f00_01.log`"
-how_old=$(( $now - $fmtime ))
-logfname=${CACHEDIR}/log/post_t_dd1_f00_01.log
-while [ ${how_old}  -lt 60 ]; do
-    countall
-    printf "Still posting...  post/t_dd1_f00: ${totshovel1} post/t_dd2_f00: ${totshovel2}\n"
-    sleep 30
+LOGD=${CACHEDIR}/log/
+for logfname in ${LOGD}post_t_dd1_f00_01.log ${LOGD}post_t_dd2_f00_01.log ${LOGD}cpost_pelle_dd1_f04_01.log ${LOGD}cpost_pelle_dd2_f05_01.log
+do
+    fmtime="`stat -c %Y ${CACHEDIR}/log/post_t_dd1_f00_01.log`"
     now="`date +%s`"
-    fmtime="`stat -c %Y ${logfname}`"
     how_old=$(( $now - $fmtime ))
-    if [ ${how_old} -ge 60 ]; then
-        logfname=${CACHEDIR}/log/post_t_dd2_f00_01.log
+    while [ ${how_old}  -lt 60 ]
+    do
+        countall
+        printf "Still posting...  post/t_dd1_f00: ${totshovel1} post/t_dd2_f00: ${totshovel2} \n"
+        printf "Still posting...  ${logfname} is only ${how_old} seconds old.\n"
+        sleep 30
+        now="`date +%s`"
         fmtime="`stat -c %Y ${logfname}`"
         how_old=$(( $now - $fmtime ))
-    fi
+        if [ ${how_old} -ge 60 ]; then
+            logfname=${CACHEDIR}/log/post_t_dd2_f00_01.log
+            fmtime="`stat -c %Y ${logfname}`"
+            how_old=$(( $now - $fmtime ))
+        fi
+    done
+    printf "ok ${logfname} is now old enough.\n"
 done
-
 
 # wait for rabbitmq quiescence.
 #queued_msgcnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=$(23); }; END { print t; };'`"
@@ -88,10 +93,29 @@ while [ "${messages_left:-0}" -gt 1 ]; do
 done
 echo "mosquitto broker presumed quiescent"
 
+for tree in $testdocroot/downloaded_by_sub_amqp $testdocroot/downloaded_by_sub_u $testdocroot/sent_by_tsource2send $testdocroot/recd_by_srpoll_test1 $testdocroot/posted_by_srpost_test2 $testdocroot/posted_by_shim $testdocroot/cfr $testdocroot/cfile
+do
+    # find the newest file in the tree.
+    newest_file="`find ${tree} -type f | xargs ls -al --time-style full-iso | cut --characters=33- | sort | tail -1 | awk '{print $4;}'`"
+    fmtime="`stat -c %Y ${newest_file}`"
+    now="`date +%s`"
+    how_old=$(( $now - $fmtime ))
+    while [ ${how_old}  -lt 60 ]
+    do
+        printf "tree ${tree} still changing \n"
+        sleep 10
+        newest_file="`find ${tree} -type f | xargs ls -al | cut --characters=33- | sort | tail -1 | awk '{print $4;}'`"
+        fmtime="`stat -c %Y ${newest_file}`"
+        now="`date +%s`"
+        how_old=$(( $now - $fmtime ))
+   done
+   printf "tree: ${tree} looks quiet now.\n"
+done
 
-sleepytime=180
-printf "\nwaiting $sleepytime for things to settle out\n"
-sleep $sleepytime
+
+#sleepytime=180
+#printf "\nwaiting $sleepytime for things to settle out\n"
+#sleep $sleepytime
 
 date +'%s' >"${LOGDIR}/timestamp_end.txt"
 

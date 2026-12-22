@@ -116,22 +116,36 @@ countall
 # all set `retryEmptyBeforeExit True`, so a poster only exits once its retry
 # queues drain, which needs the broker. If the broker never comes back this loop
 # would otherwise run until the job times out with nothing diagnosed.
-poster_wait_max=48          # 48 * 10s = 8 minutes
-running=1
-count=0
-while [ $running -gt 0 ]; do
-  # can have sr_post, sr3_post, or sr3rs_post
-  running="`ps ax | grep -aE '(sr_post|sr3_post|sr3rs_post)' | grep -E "t_dd|test2_f61" | wc -l`"
-  printf "${flow_test_name} ${running} processes still posting... %d\n" $count
-  count=$((${count}+1))
-  if [ ${count} -gt ${poster_wait_max} ]; then
-     printf "\n    ERROR: posters still running after %d minutes, giving up waiting.\n\n" $(( poster_wait_max * 10 / 60 ))
-     flow_limit_diagnose
-     exit 1
-  fi
-  sleep 10
+# ALSO cpost/pelle_dd* ... forgot those, some jobs failed because of that.
+#
+
+# wait for post/t_dd* logs to be done.
+
+LOGD=${CACHEDIR}/log/
+for logfname in ${LOGD}post_t_dd1_f00_01.log ${LOGD}post_t_dd2_f00_01.log ${LOGD}cpost_pelle_dd1_f04_01.log ${LOGD}cpost_pelle_dd2_f05_01.log
+do
+    fmtime="`stat -c %Y ${CACHEDIR}/log/post_t_dd1_f00_01.log`"
+    now="`date +%s`"
+    how_old=$(( $now - $fmtime ))
+    while [ ${how_old}  -lt 60 ]
+    do
+        countall
+        printf "Still posting...  post/t_dd1_f00: ${totshovel1} post/t_dd2_f00: ${totshovel2} \n"
+        printf "Still posting...  ${logfname} is only ${how_old} \n"
+        sleep 30
+        now="`date +%s`"
+        fmtime="`stat -c %Y ${logfname}`"
+        how_old=$(( $now - $fmtime ))
+        if [ ${how_old} -ge 60 ]; then
+            logfname=${CACHEDIR}/log/post_t_dd2_f00_01.log
+            fmtime="`stat -c %Y ${logfname}`"
+            how_old=$(( $now - $fmtime ))
+        fi
+    done
+    printf "ok ${logfname} is now old enough.\n"
 done
-printf "posting completed...\n"
+printf "poster processes completed\n"
+
 
 # The stall detector below only fires on EXACTLY the same count five times in a
 # row. That is fine when nothing is changing, but while new messages keep
@@ -203,10 +217,28 @@ while [ $queued_msgcnt -gt 0 ]; do
         fi
 done
 
-need_to_wait="`grep heartbeat config/*/*.conf| awk ' BEGIN { h=0; } { if ( $2 > h ) h=$2;  } END { print h*3; }; '`"
-echo "No messages left in queues... wait 3* maximum heartbeat ( ${need_to_wait} ) of any configuration to be sure it is finished."
+for tree in $testdocroot/downloaded_by_sub_amqp $testdocroot/downloaded_by_sub_u $testdocroot/sent_by_tsource2send $testdocroot/recd_by_srpoll_test1 $testdocroot/posted_by_srpost_test2 $testdocroot/posted_by_shim $testdocroot/cfr $testdocroot/cfile
+do
+    # find the newest file in the tree.
+    newest_file="`find ${tree} -type f | xargs ls -al --time-style full-iso | cut --characters=33- | sort | tail -1 | awk '{print $4;}'`"
+    fmtime="`stat -c %Y ${newest_file}`"
+    now="`date +%s`"
+    how_old=$(( $now - $fmtime ))
+    while [ ${how_old}  -lt 60 ]
+    do
+        printf "tree ${tree} still changing \n"
+        sleep 10
+        newest_file="`find ${tree} -type f | xargs ls -al | cut --characters=33- | sort | tail -1 | awk '{print $4;}'`"
+        fmtime="`stat -c %Y ${newest_file}`"
+        now="`date +%s`"
+        how_old=$(( $now - $fmtime ))
+   done
+   printf "tree: ${tree} looks quiet now.\n"
+done
 
-sleep ${need_to_wait}
+#need_to_wait="`grep heartbeat config/*/*.conf| awk ' BEGIN { h=0; } { if ( $2 > h ) h=$2;  } END { print h*2; }; '`"
+#echo "No messages left in queues... wait 2* maximum heartbeat ( ${need_to_wait} ) of any configuration to be sure it is finished."
+#sleep ${need_to_wait}
 
 date +'%s' >"${LOGDIR}/timestamp_end.txt"
 
