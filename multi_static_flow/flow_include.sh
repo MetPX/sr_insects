@@ -371,6 +371,10 @@ function countall {
        countthem "`grep -a '\[INFO\] shim published:' $srposterlog | grep \"link\" | grep \"directory\" | wc -l`"
        totlinkdirshimpost1="${tot}"
 
+       # unknown reason the linkdir one comes out zero when in a single quoted line... so make a file and wc that.
+       grep -a '\[INFO\] shim published:' $srposterlog | grep \"directory\" | grep -v \"link\" >${LOGDIR}/linkdirshimposts.log
+       countthem "`wc -l <${LOGDIR}/linkdirshimposts.log`"
+       totdirshimpost1="${tot}"
   else
        countthem "`grep -a '\[INFO\] published:' $srposterlog | grep -v \"link\" | grep -v \"directory\" | wc -l`"
        totfileshimpost1="${tot}"
@@ -384,10 +388,6 @@ function countall {
   fi
 
 
-  # unknown reason the linkdir one comes out zero when in a single quoted line... so make a file and wc that.
-  grep -a '\[INFO\] shim published:' $srposterlog | grep \"directory\" | grep -v \"link\" >${LOGDIR}/linkdirshimposts.log
-  countthem "`wc -l <${LOGDIR}/linkdirshimposts.log`"
-  totdirshimpost1="${tot}"
 
   #echo "hoho! totdirshimpost1=${totdirshimpost1} totlinkdirshimpost=${totlinkdirshimpost1} totfileshimpost1=${totfileshimpost1} totlinkshimpost1=${totlinkshimpost1} "
 
@@ -416,7 +416,7 @@ function countall {
       totsarx="${tot}"
   fi
 
-  if [[ ! "$C_ALSO" && ! -d "$SARRAC_LIB" ]]; then
+  if [[ ! "${sarra_rs_version}" && ! "$C_ALSO" && ! -d "$SARRAC_LIB" ]]; then
      return
   fi
 
