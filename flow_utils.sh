@@ -6,6 +6,8 @@
 flow_test_name="`pwd`"
 flow_test_name="`basename ${flow_test_name}`"
 
+
+
 ../prereq.sh  >/tmp/prereq.log
 
 if [ $? -ne 0 ]; then
