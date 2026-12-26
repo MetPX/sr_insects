@@ -3,12 +3,12 @@
 . ./flow_include.sh
 
 function swap_poll {
-   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-      sr3rs stop poll/sftp_f62 poll/sftp_f63
-      mv ~/.config/sr3rs/poll/sftp_f62.conf ~/.config/sr3rs/poll_save.conf
-      cp ~/.config/sr3rs/poll/sftp_f63.conf ~/.config/sr3rs/poll/sftp_f62.conf
-      mv ~/.config/sr3rs/poll_save.conf ~/.config/sr3rs/poll/sftp_f63.conf 
-      sr3rs start poll/sftp_f62 poll/sftp_f63
+   if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
+      sr4p stop poll/sftp_f62 poll/sftp_f63
+      mv ~/.config/sr4p/poll/sftp_f62.conf ~/.config/sr4p/poll_save.conf
+      cp ~/.config/sr4p/poll/sftp_f63.conf ~/.config/sr4p/poll/sftp_f62.conf
+      mv ~/.config/sr4p/poll_save.conf ~/.config/sr4p/poll/sftp_f63.conf 
+      sr4p start poll/sftp_f62 poll/sftp_f63
 
    elif [ "${sarra_py_version:0:1}" == "3" ]; then
 
@@ -107,8 +107,8 @@ countall
 #15647 pts/0    S      0:00 /usr/bin/python3 /usr/bin/sr_post -config t_dd1_f00.conf /local/home/peter/src/sr_insects/samples/data
 #15648 pts/0    S      0:00 /usr/bin/python3 /usr/bin/sr_post -config t_dd2_f00.conf /local/home/peter/src/sr_insects/samples/data
 #
-# sr3rs_post must be in the pattern: without it this loop matched nothing when
-# SR_DEV_APPNAME=sr3rs, exited on the very first pass, and printed "posting
+# sr4p_post must be in the pattern: without it this loop matched nothing when
+# SR_DEV_APPNAME=sr4p, exited on the very first pass, and printed "posting
 # completed..." while the posters were still running and feeding the retry queue
 # below. restart_server/flow_limit.sh already lists it.
 #
@@ -153,14 +153,14 @@ printf "poster processes completed\n"
 # CI (15299 -> 15303 -> 15363, straight through to the 40 minute job timeout).
 # The hard bound below catches that case.
 #
-# The count is also not a message count under sr3rs: retry queues are written as
+# The count is also not a message count under sr4p: retry queues are written as
 # pretty-printed JSON while Python writes one JSON message per line, so this is a
 # count of distinct lines. Treat it as a rough progress indicator only.
 stalled=0
 stalled_value=-1
 retry_wait_max=16           # 16 * 30s = 8 minutes
 retry_wait_count=0
-if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
     retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2>/dev/null | grep '^  {$' | wc -l`"
 else
     retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2>/dev/null | sort -u | wc -l`"
@@ -168,7 +168,7 @@ fi
 while [ $retry_msgcnt -gt 0 ]; do
         printf "${flow_test_name} Still %4s messages to retry, waiting...\n" "$retry_msgcnt"
         sleep 30
-        if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+        if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
             retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2>/dev/null | grep '^  {$' | wc -l`"
         else
             retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2> /dev/null | sort -u | wc -l`"

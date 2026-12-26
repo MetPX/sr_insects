@@ -4,12 +4,12 @@
 
 function swap_poll {
 
-   if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-      sr3rs stop poll/sftp_f62 poll/sftp_f63
-      mv ~/.config/sr3rs/poll/sftp_f62.conf ~/.config/sr3rs/poll_save.conf
-      cp ~/.config/sr3rs/poll/sftp_f63.conf ~/.config/sr3rs/poll/sftp_f62.conf
-      mv ~/.config/sr3rs/poll_save.conf ~/.config/sr3rs/poll/sftp_f63.conf
-      sr3rs start poll/sftp_f62 poll/sftp_f63
+   if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
+      sr4p stop poll/sftp_f62 poll/sftp_f63
+      mv ~/.config/sr4p/poll/sftp_f62.conf ~/.config/sr4p/poll_save.conf
+      cp ~/.config/sr4p/poll/sftp_f63.conf ~/.config/sr4p/poll/sftp_f62.conf
+      mv ~/.config/sr4p/poll_save.conf ~/.config/sr4p/poll/sftp_f63.conf
+      sr4p start poll/sftp_f62 poll/sftp_f63
 
    elif [ "${sarra_py_version:0:1}" == "3" ]; then
       echo "switching active poll config"
@@ -35,42 +35,42 @@ else
     mqpbroker=rabbitmq-server
 fi
 
-if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
 
 	echo "stopping server"
 
-	sr3rs stop
+	sr4p stop
 
 	sleep 10
 	echo "starting server"
 
-	sr3rs start
+	sr4p start
 
 	sleep 10
 	swap_poll 
 
 	echo "stopping server"
 
-	sr3rs stop
+	sr4p stop
 
 	sleep 10
 	echo "starting server"
 
-	sr3rs start
+	sr4p start
 
 	sleep 10
 	swap_poll 
 
 	echo "stopping server"
 
-	sr3rs stop
+	sr4p stop
 
 	swap_poll 
 	sleep 10
 
 	echo "starting server"
 
-	sr3rs start
+	sr4p start
 
 	swap_poll 
 
@@ -162,7 +162,7 @@ running=1
 count=0
 while [ $running -gt 0 ]; do
   # can have sr_post or sr3_post
-  running="`ps ax | grep -aE '(sr_post|sr3_post|sr3rs_post)' | grep t_dd | wc -l`"
+  running="`ps ax | grep -aE '(sr_post|sr3_post|sr4p_post)' | grep t_dd | wc -l`"
   printf "Still posting... %d\n" $count
   count=$((${count}+1))
   sleep 10
@@ -171,7 +171,7 @@ printf "posting completed...\n"
 
 stalled=0
 stalled_value=-1
-if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
     retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2>/dev/null | grep '^  {$' | wc -l`"
 else
     retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2>/dev/null | sort -u | wc -l`"
@@ -180,7 +180,7 @@ fi
 while [ $retry_msgcnt -gt 0 ]; do
         printf "Still %4s messages to retry, waiting...\n" "$retry_msgcnt"
         sleep 10
-        if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+        if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
             retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2>/dev/null | grep '^  {$' | wc -l`"
         else
             retry_msgcnt="`cat "$CACHEDIR"/*/*_f[0-9][0-9]/*retry* 2>/dev/null | sort -u | wc -l`"

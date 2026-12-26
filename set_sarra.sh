@@ -1,11 +1,11 @@
 
 if [ ! "${sarra_rs_version}" ]; then
-    if which sr3rs >/dev/null; then
-       sarra_rs_version="`sr3rs --version| awk '{print $2}'`"
-       sarra_cpost_binary="`which sr3rs_post`"
+    if which sr4p >/dev/null; then
+       sarra_rs_version="`sr4p --version| awk '{print $2}'`"
+       sarra_cpost_binary="`which sr4p_post`"
 
        export LGPFX="" sarra_rs_version 
-       echo "sr rust version: sr3rs, PFX=${LGPFX} version: ${sarra_rs_version} C:${sarra_c_version}"
+       echo "sr rust version: sr4p, PFX=${LGPFX} version: ${sarra_rs_version} C:${sarra_c_version}"
    fi
 fi 
 
@@ -49,7 +49,7 @@ fi
     
 if [ ! "${SR_DEV_APPNAME}" ]; then
     if [ "${sarra_rs_version}" ]; then
-        export SR_DEV_APPNAME=sr3rs
+        export SR_DEV_APPNAME=sr4p
     elif [[ "${sarra_py_version:0:1}" == "3" ]]; then
         export SR_DEV_APPNAME=sr3
     else

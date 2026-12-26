@@ -103,8 +103,8 @@ function logPermCheck {
     file2=`grep -a chmod_log config -r | cut -f3 -d"/" | cut -f1 -d"."`
 
     #finding the log related to the config file
-    if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-        path=$HOME/.cache/sr3rs/log/"$file1"_*.log
+    if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
+        path=$HOME/.cache/sr4p/log/"$file1"_*.log
     elif [ "${sarra_py_version:0:1}" == "3" ]; then
         path=$HOME/.cache/sr3/log/"$file1"_*.log
     else
@@ -225,8 +225,8 @@ t4=$(( ${totfileamqp}*4 ))
 echo "                 | dd.weather routing |"
 
 # different, but both are ok.
-if [ "${SR_DEV_APPNAME}" = "sr3rs" ]; then
-  # sr3rs gathers & partitions, then applies filters.
+if [ "${SR_DEV_APPNAME}" = "sr4p" ]; then
+  # sr4p gathers & partitions, then applies filters.
   # note:  200 is the blocksize used.
   # following adds up all the messages to reject, rather than just file count.
   totMessageReject="`ls -al ${SAMPLEDATA}/reject | awk ' BEGIN {tot=0;} /CACN/ { tot+=1+int($5/200); } END { print tot; } '`"
@@ -248,7 +248,7 @@ calcres "${totwinnowed}" "${totshovel1}" "${LGPFX}sarra\t (${totwinnowed}) shoul
 
 if [ "${SKIP_KNOWN_BAD}" ]; then
     echo "skipping known bad subscriber check."
-elif [ "${SR_DEV_APPNAME}" = "sr3rs" ]; then
+elif [ "${SR_DEV_APPNAME}" = "sr4p" ]; then
     calcres "${totblockamqp}" "${totsarp}" "${LGPFX}subscribe\t (${totblockamqp}) should rx the same number of items as sarra published\t (${totsarp})"
 else
     calcres "${totfileamqp}" "${totsarp}" "${LGPFX}subscribe\t (${totfileamqp}) should rx the same number of items as sarra published\t (${totsarp})"
@@ -269,7 +269,7 @@ echo "                 | flow_post  routing |"
 calcres "${totpost1}" "${totfilesent}" "${LGPFX}post test2_f61\t (${totpost1}) should have the same number of files of ${LGPFX}sender \t (${totfilesent})"
 calcres "${totsubftp}" "${totpost1}" "${LGPFX}subscribe ftp_f70\t (${totsubftp}) should have the same number of items as ${LGPFX}post test2_f61 (${totpost1})"
 
-if [[ "${SR_DEV_APPNAME}" = "sr3rs" || "${sarra_py_version}" > "3.00.25" ]]; then
+if [[ "${SR_DEV_APPNAME}" = "sr4p" || "${sarra_py_version}" > "3.00.25" ]]; then
   
     calcres "${totpost1}" "${totfileshimpost1}" "${LGPFX}post test2_f61\t (${totpost1}) should post about the same number of files as shim_f63\t (${totfileshimpost1})"
     calcres "${totpost1}" "${totlinkshimpost1}" "${LGPFX}post test2_f61\t (${totpost1}) should post about the same number of links as shim_f63\t (${totlinkshimpost1})"

@@ -12,7 +12,7 @@ countall
 
 snum=1
 
-printf "Initial ${flow_test_name} sr3rs sample building sample size ${totsarra} need at least ${smin} \n"
+printf "Initial ${flow_test_name} sr4p sample building sample size ${totsarra} need at least ${smin} \n"
 
 while [ "${totsarra}" == 0 ]; do
    sleep 10
@@ -24,14 +24,14 @@ printf "Done Waiting (sample now:${totsarra})\n"
 
 while [ "${totsarra}" -lt "${smin}" ]; do
 
-   if [ "`sr3rs status shovel/t_dd1_f00 |& tail -1 | awk ' { print $2 } '`" == 'stopped' ]; then 
+   if [ "`sr4p status shovel/t_dd1_f00 |& tail -1 | awk ' { print $2 } '`" == 'stopped' ]; then 
       echo "Starting shovels and waiting..."
       if [ "$SARRAC_LIB" ]; then
-         sr3rs start shovel/t_dd1_f00 shovel/t_dd2_f00 shovel/t_dd2_f00
-         "$SARRAC_LIB"/sr3rs start cpump/pelle_dd1_f04 &
-         "$SARRAC_LIB"/sr3rs start cpump/pelle_dd2_f05             
+         sr4p start shovel/t_dd1_f00 shovel/t_dd2_f00 shovel/t_dd2_f00
+         "$SARRAC_LIB"/sr4p start cpump/pelle_dd1_f04 &
+         "$SARRAC_LIB"/sr4p start cpump/pelle_dd2_f05             
       elif [ "${C_ALSO}" ]; then
-         sr3rs start shovel/t_dd1_f00 shovel/t_dd2_f00 shovel/t_dd2_f00 cpump/pelle_dd1_f04 cpump/pelle_dd2_f05
+         sr4p start shovel/t_dd1_f00 shovel/t_dd2_f00 shovel/t_dd2_f00 cpump/pelle_dd1_f04 cpump/pelle_dd2_f05
       fi
    fi
  
@@ -44,12 +44,12 @@ done
 printf  "\nSufficient!\n" 
 
 # if msg_stopper plugin is used this should not happen
-if [ "`sr3rs status shovel/t_dd1_f00 |& tail -1 | awk ' { print $2 } '`" != 'stopped' ]; then 
+if [ "`sr4p status shovel/t_dd1_f00 |& tail -1 | awk ' { print $2 } '`" != 'stopped' ]; then 
     echo "Stopping shovels and waiting..."
-    sr3rs stop shovel/t_dd2_f00 shovel/t_dd1_f00 
+    sr4p stop shovel/t_dd2_f00 shovel/t_dd1_f00 
 fi
 
-sr3rs stop cpump/pelle_dd1_f04 cpump/pelle_dd2_f05
+sr4p stop cpump/pelle_dd1_f04 cpump/pelle_dd2_f05
 
 sleep 10
 

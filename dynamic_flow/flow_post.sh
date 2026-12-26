@@ -74,18 +74,18 @@ function do_sr_post {
    else
            lib_version="1.0.0"
    fi
-   if [ "${SR_DEV_APPNAME}" = "sr3rs" ]; then
+   if [ "${SR_DEV_APPNAME}" = "sr4p" ]; then
        export SR_SHIMDEBUG=99
  
        #adding libcshim posting as well.
        # change LD_PRELOAD with path to libsrshim if not using system one
        export SR_POST_CONFIG="shim_f63"
 
-       if [ -r /usr/lib/libsr3rs_shim.so.0 ]; then
-           export SHIMLIB="libsr3rs_shim.so"
+       if [ -r /usr/lib/libsr4p_shim.so.0 ]; then
+           export SHIMLIB="libsr4p_shim.so"
        else
-           export LD_LIBRARY_PATH="$HOME/.local/lib/sr3rs${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-           export SHIMLIB="$HOME/.local/lib/sr3rs/libsr3rs_shim.so"
+           export LD_LIBRARY_PATH="$HOME/.local/lib/sr4p${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+           export SHIMLIB="$HOME/.local/lib/sr4p/libsr4p_shim.so"
        fi
    elif [ "${POST:2:1}" == "3" ]; then
       SHIMLIB="libsr3shim.so.${lib_version}"

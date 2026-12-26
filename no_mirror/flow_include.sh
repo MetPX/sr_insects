@@ -4,15 +4,15 @@
 
 C_ALSO="`which sr_cpost`"
 
-if [ "${SR_DEV_APPNAME}" != "sr3rs" ]; then
+if [ "${SR_DEV_APPNAME}" != "sr4p" ]; then
   C_ALSO="`which sr_cpost`"
 
   if [ ! "${C_ALSO}" ]; then
      C_ALSO="`which sr3_cpost`"
   fi
 else
-  export SR_DEV_APPNAME=sr3rs
-  C_ALSO="`which sr3rs_post`"
+  export SR_DEV_APPNAME=sr4p
+  C_ALSO="`which sr4p_post`"
 fi
 
 # The directory we run the flow test scripts in...
@@ -176,7 +176,7 @@ function countall {
   sumlogs msg_total $LOGDIR/${LGPFX}report_tsarra_f20_*.log
   totsarra="${tot}"
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
        countthem "`grep -a 'flow posting message' "$LOGDIR"/post_t_dd1_f00_*.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
        countthem "`grep -a 'log after_post posted' "$LOGDIR"/post_t_dd1_f00_*.log | wc -l`"
@@ -186,7 +186,7 @@ function countall {
   totshovel1="${tot}"
 
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
        countthem "`grep -a 'flow posting message' "$LOGDIR"/post_t_dd2_f00_*.log | wc -l`"
        totshovel2="${tot}"
    
@@ -216,7 +216,7 @@ function countall {
        totwinnowed="${tot}"
   fi
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
        countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -v directory | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
        countthem "`grep -a 'log after_post posted' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -v directory | wc -l`"
@@ -225,7 +225,7 @@ function countall {
   fi
   totfilewatch="${tot}"
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep directory | wc -l`"
       totdirwatch="${tot}"
   elif [[ "${sarra_py_version}" > "3.00.25" ]]; then
@@ -241,7 +241,7 @@ function countall {
   sumlogs msg_total $LOGDIR/${LGPFX}subscribe_amqp_f30_*.log
   totmsgamqp="${tot}"
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
           countthem "`grep -aE 'flow::log worked ok' "$LOGDIR"/${LGPFX}subscribe_amqp_f30_*.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
 	  countthem "`grep -aE 'after_work downloaded ok:' "$LOGDIR"/${LGPFX}subscribe_amqp_f30_*.log | wc -l`"
@@ -250,7 +250,7 @@ function countall {
   fi
   totfileamqp="${tot}"
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}sender_tsource2send_f50_*.log | grep directory | wc -l`"
       totdirsent=$((${tot}))
   elif [[ "${sarra_py_version}" > "3.00.25" ]]; then
@@ -262,7 +262,7 @@ function countall {
        totdirsent=0
   fi
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}sender_tsource2send_f50_*.log | grep -v directory | grep -v \'m, | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
       countthem "`grep -a 'log after_post posted' "$LOGDIR"/${LGPFX}sender_tsource2send_f50_*.log | grep -v directory | grep -v \'m, | wc -l`"
@@ -272,7 +272,7 @@ function countall {
   totfilesent="${tot}"
   totsent=$((${totfilesent}+${totdirsent}))
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       all_events='after_work (linked|directory|downloaded|removed|written from message) ok'
       countthem "`grep -aE "$all_events" "$LOGDIR"/${LGPFX}subscribe_rabbitmqtt_f31_*.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
@@ -285,7 +285,7 @@ function countall {
   fi
   totsubrmqtt="${tot}"
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       countthem "`grep -aE "directory ok:" "$LOGDIR"/${LGPFX}subscribe_rabbitmqtt_f31_*.log | wc -l`"
       totsubmqttDir="${tot}"
   else
@@ -298,7 +298,7 @@ function countall {
   totsubu="${tot}"
   countthem "`grep -aE "$all_events" "$LOGDIR"/${LGPFX}subscribe_cp_f61_*.log | grep -v DEBUG | wc -l`"
   totsubcp="${tot}"
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       countthem "`grep -aE "$all_events" "$LOGDIR"/${LGPFX}subscribe_ftp_f70_*.log | grep -v DEBUG | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
       all_events="directory ok|downloaded ok"
@@ -310,7 +310,7 @@ function countall {
   countthem "`grep -aE "$all_events" "$LOGDIR"/${LGPFX}subscribe_q_f71_*.log | grep -v DEBUG | wc -l`"
   totsubq="${tot}"
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
        countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}poll_sftp_f62_*.log | wc -l`"
        totpoll1="${tot}"
        totpoll_mirrored="`grep -a ', now saved' "$LOGDIR"/${LGPFX}poll_sftp_f63_*.log | awk ' { print $18 } '|tail -1`"
@@ -324,21 +324,21 @@ function countall {
   fi
   
 
- if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+ if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
        countthem "`grep -a 'flow posting message' $srposterlog | grep -v shim | wc -l`"
        totpost1="${tot}"
 
 
-       countthem "`grep -a 'SR3RS_SHIM_EVENT kind=sha512 ' $srposterlog | wc -l`"
+       countthem "`grep -a 'SR4P_SHIM_EVENT kind=sha512 ' $srposterlog | wc -l`"
        totfileshimpost1="${tot}"
-       countthem "`grep -a 'SR3RS_SHIM_EVENT kind=link ' $srposterlog | wc -l`"
+       countthem "`grep -a 'SR4P_SHIM_EVENT kind=link ' $srposterlog | wc -l`"
        totlinkshimpost1="${tot}"
        #symlinks to directories, not shown by current output of shim library.
-       #countthem "`grep -a 'SR3RS_SHIM_EVENT kind=directory ' $srposterlog | wc -l`"
+       #countthem "`grep -a 'SR4P_SHIM_EVENT kind=directory ' $srposterlog | wc -l`"
        #totlinkdirshimpost1="${tot}"
 
        # unknown reason the linkdir one comes out zero when in a single quoted line... so make a file and wc that.
-       grep -a 'SR3RS_SHIM_EVENT kind=directory ' $srposterlog  >${LOGDIR}/linkdirshimposts.log
+       grep -a 'SR4P_SHIM_EVENT kind=directory ' $srposterlog  >${LOGDIR}/linkdirshimposts.log
        countthem "`wc -l <${LOGDIR}/linkdirshimposts.log`"
        totdirshimpost1="${tot}"
        
@@ -384,7 +384,7 @@ function countall {
   totshimpost1=$((${totfileshimpost1}+${totlinkshimpost1}+${totdirshimpost1}))
 
   #countthem "`grep -a '\[INFO\] post_log notice' "$LOGDIR"/${LGPFX}sarra_download_f20_*.log | wc -l`"
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       countthem "`grep -a 'flow::log accepted:' "$LOGDIR"/${LGPFX}sarra_download_f20_*.log | wc -l`"
       totsarx="${tot}"
       countthem "`grep -a 'rejected:.*304.*Not modified' "$LOGDIR"/${LGPFX}sarra_download_f20_*.log | wc -l`"
@@ -416,7 +416,7 @@ function countall {
   
   staticfilecount="`find ${SAMPLEDATA} -type f | grep -v reject | wc -l`"
 
-  if [[ "${SR_DEV_APPNAME}" == "sr3rs" || "${sarra_py_version}" > "3.00.25" ]]; then
+  if [[ "${SR_DEV_APPNAME}" == "sr4p" || "${sarra_py_version}" > "3.00.25" ]]; then
       staticfilecount=$((${staticfilecount}+${staticdircount}))
       echo "FIXME: yes dir events"
   else
@@ -425,7 +425,7 @@ function countall {
 
   rejectfilecount="`find ${SAMPLEDATA} -type f | grep reject | wc -l`"
 
- if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+ if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       countthem "`grep -a 'flow posting message' $LOGDIR/${LGPFX}cpost_pelle_dd1_f04_*.log | wc -l`"
       totcpelle04p="${tot}"
 
@@ -474,7 +474,7 @@ function countall {
 
 
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       countthem "`grep -aE \"after_work downloaded ok\" $LOGDIR/${LGPFX}subscribe_cdnld_f21_*.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
       countthem "`grep -aE 'after_work downloaded ok' $LOGDIR/${LGPFX}subscribe_cdnld_f21_*.log | wc -l`"
@@ -483,7 +483,7 @@ function countall {
   fi
   totcdnld="${tot}"
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       countthem "`grep -a 'downloaded ok' $LOGDIR/${LGPFX}subscribe_cfile_f44_*.log | wc -l`"
       # zero byte files should not be counted.
       zerobytefilesxferred="`grep -a 'downloaded ok' $LOGDIR/${LGPFX}subscribe_cfile_f44_*.log | grep 'size: 0' | wc -l`"

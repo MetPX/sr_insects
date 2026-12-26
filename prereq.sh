@@ -69,7 +69,7 @@ else
    . ../set_sarra.sh
 fi
 
-if [ ! "`which sr3rs`" ]; then
+if [ ! "`which sr4p`" ]; then
 
    if [[ ${sarra_py_version} < "2.20b2" ]];  then
       echo "metpx-sarracenia Python package must be >= 2.20b2"

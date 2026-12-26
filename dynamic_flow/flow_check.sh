@@ -167,7 +167,7 @@ calcres ${totfileamqp}   ${totsarp}    "${LGPFX}subscribe (totfileamqp)\t ${totf
 
     calcres "${totcleanposted:-0}" "${expectedcleanpost:-0}" "${LGPFX}shovel_pclean_f90 posted ${totcleanposted} should equal files received ${expectedcleanpost}"
 
-    if [ "${SR_DEV_APPNAME}" = "sr3rs" ]; then
+    if [ "${SR_DEV_APPNAME}" = "sr4p" ]; then
         t11=$((2*${totcleanhlinked:-0}))
         calcres "${totclean2unlinkhlinked:-0}" "${t11:-0}" "${LGPFX}shovel_pclean_f92 unlink hlinked ${totclean2unlinkhlinked:-0} should be 2 times the files hlinked by pclean_f90 ${totcleanhlinked:-0}"
     else
@@ -179,7 +179,7 @@ calcres ${totfileamqp}   ${totsarp}    "${LGPFX}subscribe (totfileamqp)\t ${totf
     t13=$((4*${totcleanslinked:-0}))
     calcres "${totclean2unlinkslinked:-0}" "${t13:-0}" "${LGPFX}shovel_pclean_f92 unlink slinked ${totclean2unlinkslinked:-0} should be 4 times the files slinked by pclean_f90 ${totcleanslinked:-0}"
     
-    if [ "${SR_DEV_APPNAME}" = "sr3rs" ]; then
+    if [ "${SR_DEV_APPNAME}" = "sr4p" ]; then
         t14=$((3*${totcleanposted:-0}))
         calcres "${totclean2unlinked:-0}" "${t14:-0}" "${LGPFX}shovel_pclean_f92 unlink ${totclean2unlinked:-0} should be 3 times the files posted by pclean_f90 ${totcleanposted:-0}"
     else
@@ -196,7 +196,7 @@ echo "                 | watch      routing | watching files that arrive in down
 echo
 
 if [ ! "${V2_SKIP_KNOWN_BAD}" ]; then
-   if [ "${SR_DEV_APPNAME}" = "sr3rs" ]; then
+   if [ "${SR_DEV_APPNAME}" = "sr4p" ]; then
        # it was what it turned out to. it comes out different because hardlink events are produced by the rust implementation.
        #
        # pclean_unlink_factor (how many files are created and unlinked per file downloaded.)
@@ -267,7 +267,7 @@ echo
 echo "                 | poll       routing | polling the sent_by_tsource2send/ directory with sftp "
 echo
 
-if [ "${SR_DEV_APPNAME}" = "sr3rs" ]; then
+if [ "${SR_DEV_APPNAME}" = "sr4p" ]; then
     t7=$((${totsendall} - ${totsendremoved} - ${totsendhlinked} ))
 else
     t7=$((${totsendall} - ${totsendremoved} ))
@@ -280,7 +280,7 @@ calcres "${totsubq}" "${totpoll1}"  "${LGPFX}subscribe q_f71\t (${totsubq}) shou
 echo
 echo "                 | flow_post  routing | shim library and ls manual posting of contents of /sent_by_tsource2send directory"
 echo
-if [ "${SR_DEV_APPNAME}" = "sr3rs" ]; then
+if [ "${SR_DEV_APPNAME}" = "sr4p" ]; then
     t11=$(( ${totsendnormal:-0}+${totsendslinked:-0}+${totsendhlinked} ))  
     calcres "${totpost1}"   "${t11}"         "${LGPFX}post test2_f61\t (${totpost1}) should equal  total of files and symlinks hlinks**1 sent by ${LGPFX}sender \t (${t11})"
     echo "NOTE: **1 - hard (h)links are not supported by \*ftp senders, but flows will pass the messages through so downstream consumers can get them anyways."

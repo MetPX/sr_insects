@@ -21,8 +21,8 @@ set -- "${POSITIONAL[@]}"
 
 countall
 
-if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-    sr3rs status
+if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
+    sr4p status
 elif [ "${sarra_py_version:0:1}" == "3" ]; then
     sr3 status
 else 

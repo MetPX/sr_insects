@@ -8,7 +8,7 @@ else
    smin=400
 fi
 
-if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
    . ./flow_limit_rs.sh $smin
    exit
 elif [ "${sarra_py_version:0:1}" == "3" ]; then

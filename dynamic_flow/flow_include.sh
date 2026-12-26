@@ -4,11 +4,11 @@
 
 C_ALSO="`which sr_cpost`"
 
-if [ "${SR_DEV_APPNAME}" != "sr3rs" ]; then
+if [ "${SR_DEV_APPNAME}" != "sr4p" ]; then
    C_ALSO="`which sr3_cpost`"
 else
-  export SR_DEV_APPNAME=sr3rs
-  C_ALSO="`which sr3rs_post`"
+  export SR_DEV_APPNAME=sr4p
+  C_ALSO="`which sr4p_post`"
 fi
 
 
@@ -180,7 +180,7 @@ function sumlogshistory {
 function countall {
 
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
        countthem "`grep -a 'flow posting message' "$LOGDIR"/sarra_download_f20*.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
       countthem "`grep -a 'log after_post posted' "$LOGDIR"/sarra_download_f20*.log | wc -l`"
@@ -189,7 +189,7 @@ function countall {
   fi
   totsarra="${tot}"
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
        countthem "`grep -a 'after_accept rejected: ' "$LOGDIR"/winnow_t00_f10_01.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
        countthem "`grep -a ' after_accept rejected: ' "$LOGDIR"/winnow_t00_f10_01.log | wc -l`"
@@ -199,7 +199,7 @@ function countall {
   totwin00ignored="${tot}"
 
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
        countthem "`grep -a 'after_accept rejected: ' "$LOGDIR"/winnow_t01_f10_01.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
        countthem "`grep -a 'log after_accept rejected:' "$LOGDIR"/winnow_t01_f10_01.log | wc -l`"
@@ -208,7 +208,7 @@ function countall {
   fi
   totwin01ignored="${tot}"
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
        countthem "`grep -a 'flow posting message' "$LOGDIR"/shovel_t_dd1_f00_*.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
        countthem "`grep -a 'log after_post posted' "$LOGDIR"/shovel_t_dd1_f00_*.log | wc -l`"
@@ -218,7 +218,7 @@ function countall {
   totshovel1="${tot}"
 
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
        countthem "`grep -a 'flow posting message' "$LOGDIR"/shovel_t_dd2_f00_*.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
        countthem "`grep -a 'log after_post posted' "$LOGDIR"/shovel_t_dd2_f00_*.log | wc -l`"
@@ -227,7 +227,7 @@ function countall {
   fi
   totshovel2="${tot}"
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}winnow_t00*.log | wc -l`"
       totwin00post="${tot}"
       countthem "`grep -a 'flow posting message' "$LOGDIR"/${LGPFX}winnow_t01*.log | wc -l`"
@@ -252,7 +252,7 @@ function countall {
   countthem "`grep -a truncating "$LOGDIR"/${LGPFX}sarra_download_f20_*.log | grep -v DEBUG | wc -l`"
   totshortened="${tot}"
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       countthem "`grep -a 'pclean_f90 symlinked' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
       totcleanslinked=${tot}
       countthem "`grep -a 'pclean_f90 hlinked' "$LOGDIR"/${LGPFX}shovel_pclean_f90_*.log | wc -l`"
@@ -346,7 +346,7 @@ function countall {
   fi
 
   # no rust conversion done after here 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       countthem "`grep -a 'flow posting message' "$LOGDIR"/watch_f40_*.log | wc -l`"
       totwatch=${tot}
       countthem "`grep -aE 'flow posting message.*\.moved' "$LOGDIR"/${LGPFX}watch_f40_*.log | grep -Ev \"remove\" | wc -l`"
@@ -408,7 +408,7 @@ function countall {
   sumlogs msg_total $LOGDIR/${LGPFX}subscribe_amqp_f30_*.log
   totmsgamqp="${tot}"
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       countthem "`grep -a 'after_work downloaded ok' "$LOGDIR"/subscribe_amqp_f30_*.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
       countthem "`grep -a 'after_work downloaded ok' "$LOGDIR"/subscribe_amqp_f30_*.log | wc -l`"
@@ -417,7 +417,7 @@ function countall {
   fi
   totfileamqp="${tot}"
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       countthem "`grep -a 'flow::log worked ok' "$LOGDIR"/sender_tsource2send_f50_*.log | wc -l`"
       totsent="${tot}"
       countthem "`grep -aE 'flow posting message.*moved' "$LOGDIR"/${LGPFX}sender_tsource2send_f50_*.log | wc -l`"
@@ -472,7 +472,7 @@ function countall {
 
   no_hardlink_events='downloaded to:|symlinked to|removed'
   all_events="hardlink|$no_hardlink_events"
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       all_events='after_work (shovelled|linked|directory|downloaded|removed|written from message) ok'
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
       all_events="directory ok:|downloaded ok:|filtered ok:|linked ok:|removed ok:|written from message ok:"
@@ -490,7 +490,7 @@ function countall {
   totsubcp="${tot}"
 
   #countthem "`grep -aE "$no_hardlink_events" "$LOGDIR"/${LGPFX}subscribe_ftp_f70_*.log | grep -v DEBUG | wc -l`"
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       all_events="after_work (directory|downloaded|linked) ok"
       countthem "`grep -aE "$all_events" "$LOGDIR"/subscribe_ftp_f70_*.log | grep -v DEBUG | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
@@ -503,7 +503,7 @@ function countall {
   countthem "`grep -aE "$all_events" "$LOGDIR"/${LGPFX}subscribe_q_f71_*.log | grep -v DEBUG | wc -l`"
   totsubq="${tot}"
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
        countthem "`grep -a 'flow posting message' "$LOGDIR"/poll_f62_*.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
        countthem "`grep -a 'log after_post posted' "$LOGDIR"/poll_f62_*.log | wc -l`"
@@ -512,7 +512,7 @@ function countall {
   fi
   totpoll1="${tot}"
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
        countthem "`grep -a 'flow posting message' $srposterlog | grep -v directory | wc -l`"
        totfilepost1=${tot}
 
@@ -527,11 +527,11 @@ function countall {
   fi
   totpost1="${tot}"
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-      countthem "`grep -a 'SR3RS_SHIM_EVENT kind=' $srposterlog | wc -l`"
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
+      countthem "`grep -a 'SR4P_SHIM_EVENT kind=' $srposterlog | wc -l`"
       totshimpost1="${tot}"
 
-      countthem "`grep -a 'SR3RS_SHIM_EVENT kind=sha512 ' $srposterlog | wc -l`"
+      countthem "`grep -a 'SR4P_SHIM_EVENT kind=sha512 ' $srposterlog | wc -l`"
       totfileshimpost1="${tot}"
   
       countthem "`grep -a 'flow posting message' "$LOGDIR"/sarra_download_f20_*.log | wc -l`"
@@ -552,14 +552,14 @@ function countall {
      return
   fi
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       countthem "`awk  'BEGIN { t=0; } /subscribe GATHER:/ { t+=$6;} END { print t; };' $LOGDIR/${LGPFX}cpump_pelle_dd1_f04_*.log`"
   else
       countthem "`grep -a ' \[INFO\] received: ' $LOGDIR/${LGPFX}cpump_pelle_dd1_f04_*.log | wc -l`"
   fi
   totcpelle04r="${tot}"
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       countthem "`grep -a 'after_accept rejected: ' $LOGDIR/${LGPFX}cpump_pelle_dd1_f04_*.log | wc -l`"
   else
       countthem "`grep -a '\[INFO\] rejecting pattern: ' $LOGDIR/${LGPFX}cpump_pelle_dd1_f04_*.log | wc -l`"
@@ -567,21 +567,21 @@ function countall {
   totcpelle04rej="${tot}"
 
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       countthem "`awk  'BEGIN { t=0; } /subscribe GATHER:/ { t+=$6;} END { print t; };' $LOGDIR/${LGPFX}cpump_pelle_dd2_f05_*.log`"
   else
       countthem "`grep -a ' \[INFO\] received: ' $LOGDIR/${LGPFX}cpump_pelle_dd2_f05_*.log | wc -l`"
   fi
   totcpelle05r="${tot}"
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       countthem "`grep -a 'after_accept rejected: ' $LOGDIR/${LGPFX}cpump_pelle_dd2_f05_*.log | wc -l`"
   else
       countthem "`grep -a '\[INFO\] rejecting pattern: ' $LOGDIR/${LGPFX}cpump_pelle_dd2_f05_*.log | wc -l`"
   fi 
   totcpelle05rej="${tot}"
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       countthem "`grep -a 'flow posting message' $LOGDIR/${LGPFX}cpump_pelle_dd1_f04_*.log | wc -l`"
       totcpelle04p="${tot}"
 
@@ -646,7 +646,7 @@ function countall {
   totcveille=$((${totcveillefile}+${totcveilledir}))
   totcdnld="${tot}"
 
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       countthem "`grep -a 'after_work downloaded ok' $LOGDIR/subscribe_cfile_f44_*.log | wc -l`"
       # zero byte files should not be counted.
       zerobytefilesxferred="`grep 0--1 $LOGDIR/${LGPFX}subscribe_cfile_f44_*.log | wc -l`"
@@ -662,7 +662,7 @@ function countall {
   totcfile="${tot}"
 
    
-  if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+  if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
       countthem "`grep -a '\[INFO\] .* msg_delete: ' $LOGDIR/subscribe_cclean_*.log | wc -l`"
   elif [ "${sarra_py_version:0:1}" == "3" ]; then
       countthem "`grep -a '\[INFO\] .* msg_delete: ' $LOGDIR/subscribe_cclean_*.log | wc -l`"

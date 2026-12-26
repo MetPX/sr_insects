@@ -103,8 +103,8 @@ function logPermCheck {
     file2=`grep -a chmod_log config -r | cut -f3 -d"/" | cut -f1 -d"."`
 
     #finding the log related to the config file
-    if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-        path=$HOME/.cache/sr3rs/log/"$file1"_*.log
+    if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
+        path=$HOME/.cache/sr4p/log/"$file1"_*.log
     elif [ "${sarra_py_version:0:1}" == "3" ]; then
         path=$HOME/.cache/sr3/log/"$file1"_*.log
     else

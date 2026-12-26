@@ -20,8 +20,8 @@ if [ ! "`grep several ~/.config/*/default.conf`" ]; then
    echo "Adding Several"
    echo "declare env several=3" >>~/.config/sarra/default.conf
    echo "declare env several=3" >>~/.config/sr3/default.conf
-   if [ "${SR_DEV_APPNAME}" != "sr3rs" ]; then
-        echo "declare env several=3" >>~/.config/sr3rs/default.conf
+   if [ "${SR_DEV_APPNAME}" != "sr4p" ]; then
+        echo "declare env several=3" >>~/.config/sr4p/default.conf
    fi  
 fi
 
@@ -31,7 +31,7 @@ testhost=localhost
 sftpuser=`whoami`
 flowsetuplog="$LOGDIR/flowsetup_f00.log"
 
-if [ "${SR_DEV_APPNAME}" != "sr3rs" ]; then
+if [ "${SR_DEV_APPNAME}" != "sr4p" ]; then
     nohup bash -c "while true; do sr3 sanity; sleep 3; done" >>~/.cache/sr3/log/sr_sanity.log 2>&1  &
 fi
 
@@ -85,9 +85,9 @@ for include_file in ${flow_includes}; do
    cp ${include_file} ~/.config/sarra
 done
 
-if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
+if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
     config_count="`echo ${flow_configs} ${flow_includes}|wc -w`"
-    sr3rs --wololo --dangerWillRobinson="${config_count}" convert ${flow_configs} ${flow_includes}
+    sr4p --wololo --dangerWillRobinson="${config_count}" convert ${flow_configs} ${flow_includes}
 
     for c in "${flow_configs} ${flow_includes}"; do
         rm ${HOME}/.config/sarra/${c}
@@ -122,8 +122,8 @@ count_of_checks=0
 echo "Initializing with sr_audit... takes a minute or two"
 
 
-if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-   sr3rs --users declare
+if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
+   sr4p --users declare
 elif [ "${sarra_py_version:0:1}" == "3" ]; then
     sr_action --users declare
 else
@@ -183,9 +183,9 @@ cd $testrundir
 echo "starting to post: `date +${SR_DATE_FMT}`"
 
 LGPFX=''
-if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-   POST=sr3rs_post
-   CPOST=sr3rs_post
+if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
+   POST=sr4p_post
+   CPOST=sr4p_post
 elif [ "${sarra_py_version:0:1}" == "3" ]; then
    POST=sr3_post
    CPOST=sr3_cpost
@@ -226,8 +226,8 @@ fi
 
 
 
-if [ "${SR_DEV_APPNAME}" == "sr3rs" ]; then
-   sr3rs start
+if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
+   sr4p start
    ret=$?
 elif [ "${sarra_py_version:0:1}" == "3" ]; then
     sr3 start
