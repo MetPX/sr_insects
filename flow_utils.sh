@@ -77,6 +77,21 @@ EOF
 }
 
 
+function remove_flow_includes {
+    # sr3 remove only deletes the .conf files it is given. Include files
+    # installed by "sr3 convert" (*fNN.inc) are left behind, and a later
+    # flow_setup.sh run then fails to convert them again because they already
+    # exist in the v3 config directory. Remove those converted includes when
+    # the flow configs are removed.
+    local confdir="${1:-$HOME/.config/sr3}"
+    local include_file
+    for include_file in "$confdir"/*/*f[0-9][0-9].inc; do
+        if [ -e "$include_file" ]; then
+            rm -f -- "$include_file"
+        fi
+    done
+}
+
 function sr_action {
     msg=$1
     action=$2
@@ -94,6 +109,9 @@ function sr_action {
         else
             echo sr3 --dangerWillRobinson ${count} $action $files
             sr3 --dangerWillRobinson ${count} $action $files 
+        fi
+        if [ "$action" == "remove" ]; then
+            remove_flow_includes "$CONFDIR"
         fi
     else
         if [ "$SARRAC_LIB" ]; then
