@@ -70,29 +70,13 @@ flow_configs="`cd ${SR_TEST_CONFIGS}; ls */*f[0-9][0-9].inc; ls */*f[0-9][0-9].c
 flow_config_count="`echo $flow_configs | wc -w`"
 
 
-# this one pulls in stuff from package examples, need to get them from config sub-dir.
-#sr_action "Adding flow test configurations..." add " " ">> $flowsetuplog 2>\\&1" "$flow_configs"
-
-# this one invokes sr_${component} properly, but there is a bug #298 , so it still doesn't work.
-#for i in $flow_configs; 
-#do  
-#   IFS=/;read -ra thing <<<$i; IFS=' '
-#   component=${thing[0]}; cfg=${thing[1]}; 
-#   if [ "${SARRA_LIB}" ]; then
-#      cmd="${SARRA_LIB}/sr"
-#   else 
-#      cmd="sr"
-#   fi
-#   eval  "${cmd}_${component} add ${SR_TEST_CONFIGS}/$i "
-#done
-
 echo "Adding flakey broker flow test configurations..."
-cd ${SR_TEST_CONFIGS} ; cp -r *  ${HOME}/.config/sarra
+cd ${SR_TEST_CONFIGS} ; cp -r *  ${HOME}/.config/sr4p
 cd ..
 if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
-    sr4p --wololo --dangerWillRobinson=${flow_config_count} convert ${flow_configs}
+    sr4p --wololo --dangerWillRobinson=${flow_config_count} convert --destination-group="${flow_test_name}" ${flow_configs}
     for c in ${flow_configs}; do
-       rm ${HOME}/.config/sarra/${c}
+       rm ${HOME}/.config/sr4p/${c}
     done
 elif [ "${sarra_py_version:0:1}" == "3" ]; then
    if [  "${sarra_py_version:5:2}" -ge "54" -o "${sarra_py_version:2:2}" -gt "00" ]; then
@@ -217,22 +201,33 @@ echo "Starting flow_post on: $testdocroot, saving pid in .flowpostpid"
 flowpostpid=$!
 
 echo "starting to post: `date +${SR_DATE_FMT}`"
+
 if [ ! "$SARRA_LIB" ]; then
-    $POST --config t_dd1_f00.conf ${SAMPLEDATA} >$LOGDIR/${LGPFX}post_t_dd1_f00_01.log 2>&1 &
-    $POST --config t_dd2_f00.conf ${SAMPLEDATA} >$LOGDIR/${LGPFX}post_t_dd2_f00_01.log 2>&1 &
+    if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
+        bash -c "sr4p_post --config=${flow_test_name}/post/t_dd1_f00.conf ${SAMPLEDATA}" >$LOGDIR/post_t_dd1_f00_01.log 2>&1 &
+        bash -c "sr4p_post --config=${flow_test_name}/post/t_dd2_f00.conf ${SAMPLEDATA}" >$LOGDIR/post_t_dd2_f00_01.log 2>&1 &
+    else
+        $POST --config t_dd1_f00.conf ${SAMPLEDATA} >$LOGDIR/${LGPFX}post_t_dd1_f00_01.log 2>&1 &
+        $POST --config t_dd2_f00.conf ${SAMPLEDATA} >$LOGDIR/${LGPFX}post_t_dd2_f00_01.log 2>&1 &
+    fi
 else
     "$SARRA_LIB"/${LGPFX}post.py --config t_dd1_f00.conf ${SAMPLEDATA} >$LOGDIR/${LGPFX}post_t_dd1_f00_01.log 2>&1 &
     "$SARRA_LIB"/${LGPFX}post.py --config t_dd2_f00.conf ${SAMPLEDATA} >$LOGDIR/${LGPFX}post_t_dd2_f00_01.log 2>&1 &
 fi
 
-$CPOST --config pelle_dd1_f04.conf >$LOGDIR/${LGPFX}cpost_pelle_dd1_f04_01.log 2>&1 &
-$CPOST --config pelle_dd2_f05.conf >$LOGDIR/${LGPFX}cpost_pelle_dd2_f05_01.log 2>&1 &
+if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
+    sr4p_post --config=${flow_test_name}/cpost/pelle_dd1_f04.conf >$LOGDIR/cpost_pelle_dd1_f04_01.log 2>&1 &
+    sr4p_post --config=${flow_test_name}/cpost/pelle_dd2_f05.conf >$LOGDIR/cpost_pelle_dd2_f05_01.log 2>&1 &
+else
+    $CPOST -c pelle_dd1_f04.conf >$LOGDIR/${LGPFX}cpost_pelle_dd1_f04_01.log 2>&1 &
+    $CPOST -c pelle_dd2_f05.conf >$LOGDIR/${LGPFX}cpost_pelle_dd2_f05_01.log 2>&1 &
+fi
 
 echo "posting complete: `date +${SR_DATE_FMT}`"
 
 echo "sr starting "
 if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
-   sr4p start
+   sr4p start ${flow_test_name}
    ret=$?
 elif [ "${sarra_py_version:0:1}" == "3" ]; then
     sr3 start

@@ -80,7 +80,6 @@ if [ "$1" != "skipconfig" ]; then
    if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
         echo "RUST automation!"
         sr4p --wololo --dangerWillRobinson=${flow_config_count} convert --destination-group="${flow_test_name}" ${flow_configs}
-        sr4p --wololo --dangerWillRobinson=${flow_config_count} convert --destination-group "${flow_test_name}" ${flow_configs}
         for c in ${flow_configs}; do
            rm ${HOME}/.config/sr4p/${c}
         done

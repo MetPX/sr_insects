@@ -121,10 +121,10 @@ countall
 
 # wait for post/t_dd* logs to be done.
 
-LOGD=${CACHEDIR}/log/
+LOGD=${LOGDIR}
 for logfname in ${LOGD}post_t_dd1_f00_01.log ${LOGD}post_t_dd2_f00_01.log ${LOGD}cpost_pelle_dd1_f04_01.log ${LOGD}cpost_pelle_dd2_f05_01.log
 do
-    fmtime="`stat -c %Y ${CACHEDIR}/log/post_t_dd1_f00_01.log`"
+    fmtime="`stat -c %Y ${LOGDIR}/post_t_dd1_f00_01.log`"
     now="`date +%s`"
     how_old=$(( $now - $fmtime ))
     while [ ${how_old}  -lt 60 ]
@@ -137,7 +137,7 @@ do
         fmtime="`stat -c %Y ${logfname}`"
         how_old=$(( $now - $fmtime ))
         if [ ${how_old} -ge 60 ]; then
-            logfname=${CACHEDIR}/log/post_t_dd2_f00_01.log
+            logfname=${LOGDIR}/post_t_dd2_f00_01.log
             fmtime="`stat -c %Y ${logfname}`"
             how_old=$(( $now - $fmtime ))
         fi
