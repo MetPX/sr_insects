@@ -1,5 +1,6 @@
 #!/bin/bash
 
+
 flow_test_name="`basename pwd`"
 
 # parse arguments
@@ -104,7 +105,7 @@ function logPermCheck {
 
     #finding the log related to the config file
     if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
-        path=$HOME/.cache/sr4p/log/"$file1"_*.log
+        path=$HOME/.cache/sr4p/log/${flow_test_name}/"$file1"_*.log
     elif [ "${sarra_py_version:0:1}" == "3" ]; then
         path=$HOME/.cache/sr3/log/"$file1"_*.log
     else

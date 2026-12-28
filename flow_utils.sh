@@ -6,6 +6,8 @@
 flow_test_name="`pwd`"
 flow_test_name="`basename ${flow_test_name}`"
 
+export flow_test_name
+
 
 
 ../prereq.sh  >/tmp/prereq.log
@@ -113,6 +115,7 @@ loghostdir  = loghostdir.replace(' ',r'\ ')
 print('export LOGHOSTDIR=%s'% loghostdir)
 
 EOF
+
 }
 
 
@@ -162,11 +165,11 @@ function qchk {
     #
 
     echo "list the queues extant:"
-    rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues
+    rabbitmqadmin -H localhost -u bunnymaster -p "${adminpw}" -f tsv list queues
     echo "list the queues extant:"
-    rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list bindings
+    rabbitmqadmin -H localhost -u bunnymaster -p "${adminpw}" -f tsv list bindings
 
-    queue_cnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=1; }; END { print t; };'`"
+    queue_cnt="`rabbitmqadmin -H localhost -u bunnymaster -p "${adminpw}" -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=1; }; END { print t; };'`"
 
     if [ "$queue_cnt" -ge $1 ]; then
         echo "OK, as expected $1 $2"
@@ -192,9 +195,9 @@ function xchk {
         exex=flow_lists/exchanges_expected.txt
     fi
     echo "list the exchanges extant:"
-    rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list exchanges
+    rabbitmqadmin -H localhost -u bunnymaster -p "${adminpw}" -f tsv list exchanges
 
-    rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list exchanges | grep -v '^name' | grep -v amq\. | grep -v direct| sort >$exnow
+    rabbitmqadmin -H localhost -u bunnymaster -p "${adminpw}" -f tsv list exchanges | grep -v '^name' | grep -v amq\. | grep -v direct| sort >$exnow
 
     x_cnt="`wc -l <$exnow`"
     expected_cnt="`wc -l <$exex`"
@@ -243,6 +246,12 @@ if [[ ":$SARRA_LIB/../:" != *":$PYTHONPATH:"* ]]; then
 fi
 eval `application_dirs`
 
+if [ "${SR_DEV_APPNAME}" = "sr4p" ]; then
+    export LOGDIR="${LOGDIR}/${flow_test_name}"
+    export LOGHOSTDIR="${LOGHOSTDIR}/${flow_test_name}"
+    export CACHEDIR="${CACHEDIR}/${flow_test_name}"
+fi
+
 mkdir -p $LOGDIR
 
 if [ ! -f "$CONFDIR"/admin.conf -o ! -f "$CONFDIR"/credentials.conf ]; then
@@ -290,6 +299,10 @@ trivialhttplog="$LOGDIR/trivialhttpserver_f00.log"
 trivialftplog="$LOGDIR/trivialftpserver_f00.log"
 trivialupstreamhttplog="$LOGDIR/trivialupstreamhttpserver_f00.log"
 
+
+if [ "${SR_DEV_APPNAME}" = "sr4p" ]; then
+    export CONFDIR="${CONFDIR}/${flow_test_name}"
+fi
 
 MQP="`grep -v '^#' ~/.config/${SR_DEV_APPNAME}/default.conf | grep 'declare env MQP=' | sed 's/.*MQP=//'`"
 

@@ -14,6 +14,8 @@ else
     flow_configs="audit/ `cd $CONFDIR; ls */*f[0-9][0-9].conf 2>/dev/null; ls poll/pulse.conf 2>/dev/null`"
 fi
 flow_configs="`echo ${flow_configs} | tr '\n' ' '`"
+flow_config_count="`${SR_DEV_APPNAME} status 2>/dev/null |  awk ' ( $2 ~ /(fore|hung|idle|inte|lag|new|retr|run|stby|stop|wVip)/ ) { print; }; ' | wc -l`"
+
 
 update_ui_from_flow
 
@@ -26,10 +28,15 @@ if [ `find ${SAMPLEDATA} -type f | xargs xattr -l|wc -l` ]; then
 fi
 echo done with xattr
 
-# Stopping sr components
-sr_action "Stopping sr..." stop " " ">> $flowlogcleanup 2>\\&1" "$flow_configs"
-# Cleanup sr components
-sr_action "Cleanup sr..." cleanup " " ">> $flowlogcleanup 2>\\&1" "$flow_configs"
+if [ "${SR_DEV_APPNAME}" = "sr4p" ]; then
+    sr4p stop ${flow_test_name}
+    sr4p --dangerWillRobinson=${flow_config_count} cleanup ${flow_test_name}
+else
+    # Stopping sr components
+    sr_action "Stopping sr..." stop " " ">> $flowlogcleanup 2>\\&1" "$flow_configs"
+    # Cleanup sr components
+    sr_action "Cleanup sr..." cleanup " " ">> $flowlogcleanup 2>\\&1" "$flow_configs"
+fi
 
 echo "Cleanup trivial http server... "
 if [ -f .httpserverpid ]; then
@@ -118,7 +125,11 @@ done
 flow_configs="`cd ${SR_TEST_CONFIGS}; ls */*f[0-9][0-9].conf 2>/dev/null; ls poll/pulse.conf 2>/dev/null`"
 flow_configs="`echo ${flow_configs} | tr '\n' ' '`"
 
-sr_action "Removing flow configs..." remove " " ">> $flowlogcleanup 2>\\&1" "$flow_configs"
+if [ "${SR_DEV_APPNAME}" = "sr4p" ]; then
+    sr4p --dangerWillRobinson=${flow_config_count} remove ${flow_test_name}
+else
+   sr_action "Removing flow configs..." remove " " ">> $flowlogcleanup 2>\\&1" "$flow_configs"
+fi
 
 echo "Removing flow config logs..."
 if [ "$1" != "skipconfig" ]; then

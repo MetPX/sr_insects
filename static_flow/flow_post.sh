@@ -68,7 +68,6 @@ function do_sr_post {
     return
    fi
 
-   echo  "FIXME: POST=${POST}"
    if [[ ${sarra_c_version} > "3.24.06" ]]; then
 	   lib_version="${sarra_c_version}"
    else
@@ -80,7 +79,7 @@ function do_sr_post {
 
        #adding libcshim posting as well.
        # change LD_PRELOAD with path to libsrshim if not using system one
-       export SR_POST_CONFIG="shim_f63"
+       export SR_POST_CONFIG="${flow_test_name}/post/shim_f63"
 
        if [ -r /usr/lib/libsr4p_shim.so.0 ]; then
            export SHIMLIB="libsr4p_shim.so"
@@ -95,10 +94,12 @@ function do_sr_post {
    fi
    printf "FIXME POST=${POST} \n" 
 
-   if [ ! "$SARRA_LIB" ]; then
-    $POST -c test2_f61.conf -p `cat /tmp/diffs.txt`
+   if [ "${SR_DEV_APPNAME}" = "sr4p" ]; then
+        sr4p_post -c ${flow_test_name}/post/test2_f61.conf -p `cat /tmp/diffs.txt`
+   elif [ ! "$SARRA_LIB" ]; then
+        $POST -c test2_f61.conf -p `cat /tmp/diffs.txt`
    else 
-    "$SARRA_LIB"/sr_post.py -c "$CONFDIR"/post/test2_f61.conf -p `cat /tmp/diffs.txt`
+        "$SARRA_LIB"/sr_post.py -c "$CONFDIR"/post/test2_f61.conf -p `cat /tmp/diffs.txt`
    fi
    cd $srpostdir  
    if [ "$SARRAC_LIB" ]; then
