@@ -23,6 +23,7 @@ echo "FIXME sarra_rs_version=${sarra_rs_version}"
 
 export sarra_py_version=${sarra_py_version}
 
+testrundir="`pwd`"
 testdocroot="$HOME/sarra_devdocroot"
 testhost=localhost
 sftpuser=`whoami`
@@ -72,13 +73,17 @@ flow_config_count="`echo $flow_configs | wc -w`"
 
 echo "Adding static flow test configurations..."
 if [ "$1" != "skipconfig" ]; then 
-   cd ${SR_TEST_CONFIGS} ; cp -r *  ${HOME}/.config/sarra
-   cd ..
+   if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
+       cd ${SR_TEST_CONFIGS} ; cp -r *  ${HOME}/.config/sr4p
+   else
+       cd ${SR_TEST_CONFIGS} ; cp -r *  ${HOME}/.config/sarra
+   fi
+ 
    if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
         echo "RUST automation!"
-        sr4p --wololo --dangerWillRobinson=${flow_config_count} convert ${flow_configs}
+        sr4p --wololo --dangerWillRobinson=${flow_config_count} convert --destination-group="${flow_test_name}" ${flow_configs}
         for c in ${flow_configs}; do
-           rm ${HOME}/.config/sarra/${c}
+           rm ${HOME}/.config/sr4p/${c}
         done
     elif [ "${SR_DEV_APPNAME}" == "sr3" ]; then
        if [  "${sarra_py_version:5:2}" -ge "54" -o "${sarra_py_version:2:2}" -gt "00" ]; then
@@ -131,7 +136,6 @@ if [ "$1" = "declare" ]; then
    exit 0
 fi
 
-testrundir="`pwd`"
 
 echo "Starting trivial upstream http server on: ${SAMPLEDATA}, saving pid in .upstreamhttpserverpid"
 cd ${SAMPLEDATA}
@@ -207,7 +211,10 @@ echo "Starting flow_post on: $testdocroot, saving pid in .flowpostpid"
 ./flow_post.sh >$srposterlog 2>&1 &
 flowpostpid=$!
 
-if [ ! "$SARRA_LIB" ]; then
+if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
+        bash -c "sr4p_post --config=${flow_test_name}/post/t_dd1_f00.conf ${SAMPLEDATA}" >$LOGDIR/post_t_dd1_f00_01.log 2>&1 &
+        bash -c "sr4p_post --config=${flow_test_name}/post/t_dd2_f00.conf ${SAMPLEDATA}" >$LOGDIR/post_t_dd2_f00_01.log 2>&1 &
+elif [ ! "$SARRA_LIB" ]; then
     bash -c '$POST -c t_dd1_f00.conf ${SAMPLEDATA}' >$LOGDIR/${LGPFX}post_t_dd1_f00_01.log 2>&1 &
     bash -c '$POST -c t_dd2_f00.conf ${SAMPLEDATA}' >$LOGDIR/${LGPFX}post_t_dd2_f00_01.log 2>&1 &
 else
@@ -215,14 +222,20 @@ else
     "$SARRA_LIB"/sr_post.py -c t_dd2_f00.conf ${SAMPLEDATA} >$LOGDIR/${LGPFX}post_t_dd2_f00_01.log 2>&1 &
 fi
 
-$CPOST -c pelle_dd1_f04.conf >$LOGDIR/${LGPFX}cpost_pelle_dd1_f04_01.log 2>&1 &
-$CPOST -c pelle_dd2_f05.conf >$LOGDIR/${LGPFX}cpost_pelle_dd2_f05_01.log 2>&1 &
+
+if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
+    sr4p_post --config=${flow_test_name}/cpost/pelle_dd1_f04.conf >$LOGDIR/cpost_pelle_dd1_f04_01.log 2>&1 &
+    sr4p_post --config=${flow_test_name}/cpost/pelle_dd2_f05.conf >$LOGDIR/cpost_pelle_dd2_f05_01.log 2>&1 &
+else
+    $CPOST -c pelle_dd1_f04.conf >$LOGDIR/${LGPFX}cpost_pelle_dd1_f04_01.log 2>&1 &
+    $CPOST -c pelle_dd2_f05.conf >$LOGDIR/${LGPFX}cpost_pelle_dd2_f05_01.log 2>&1 &
+fi
 
 echo "posting complete: `date +${SR_DATE_FMT}`"
 
 echo "sr starting "
 if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
-   sr4p start
+   sr4p start ${flow_test_name}
    ret=$?
 elif [ "${SR_DEV_APPNAME}" == "sr3" ]; then
    sr3 start

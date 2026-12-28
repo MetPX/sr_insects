@@ -42,9 +42,9 @@ done
 # wait for post/t_dd* logs to be done.
 
 now="`date +%s`"
-fmtime="`stat -c %Y ${CACHEDIR}/log/post_t_dd1_f00_01.log`"
+fmtime="`stat -c %Y ${LOGDIR}/post_t_dd1_f00_01.log`"
 how_old=$(( $now - $fmtime ))
-logfname=${CACHEDIR}/log/post_t_dd1_f00_01.log
+logfname=${LOGDIR}/post_t_dd1_f00_01.log
 while [ ${how_old}  -lt 60 ]; do
     countall
     printf "Still posting...  post/t_dd1_f00: ${totshovel1} post/t_dd2_f00: ${totshovel2}\n"
@@ -53,7 +53,7 @@ while [ ${how_old}  -lt 60 ]; do
     fmtime="`stat -c %Y ${logfname}`"
     how_old=$(( $now - $fmtime ))
     if [ ${how_old} -ge 60 ]; then
-        logfname=${CACHEDIR}/log/post_t_dd2_f00_01.log
+        logfname=${LOGIDR}/post_t_dd2_f00_01.log
         fmtime="`stat -c %Y ${logfname}`"
         how_old=$(( $now - $fmtime ))
     fi
