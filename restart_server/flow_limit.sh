@@ -5,11 +5,11 @@
 function swap_poll {
 
    if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
-      sr4p stop poll/sftp_f62 poll/sftp_f63
-      mv ~/.config/sr4p/poll/sftp_f62.conf ~/.config/sr4p/poll_save.conf
-      cp ~/.config/sr4p/poll/sftp_f63.conf ~/.config/sr4p/poll/sftp_f62.conf
-      mv ~/.config/sr4p/poll_save.conf ~/.config/sr4p/poll/sftp_f63.conf
-      sr4p start poll/sftp_f62 poll/sftp_f63
+      sr4p stop ${flow_test_name}/poll/sftp_f62 ${flow_test_name}/poll/sftp_f63
+      mv ~/.config/sr4p/${flow_test_name}/poll/sftp_f62.conf ~/.config/sr4p/poll_save.conf
+      cp ~/.config/sr4p/${flow_test_name}/poll/sftp_f63.conf ~/.config/sr4p/${flow_test_name}/poll/sftp_f62.conf
+      mv ~/.config/sr4p/poll_save.conf ~/.config/sr4p/${flow_test_name}/poll/sftp_f63.conf
+      sr4p start ${flow_test_name}/poll/sftp_f62 ${flow_test_name}/poll/sftp_f63
 
    elif [ "${sarra_py_version:0:1}" == "3" ]; then
       echo "switching active poll config"
@@ -39,38 +39,38 @@ if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
 
 	echo "stopping server"
 
-	sr4p stop
+	sr4p stop ${flow_test_name}
 
 	sleep 10
 	echo "starting server"
 
-	sr4p start
+	sr4p start ${flow_test_name}
 
 	sleep 10
 	swap_poll 
 
 	echo "stopping server"
 
-	sr4p stop
+	sr4p stop ${flow_test_name}
 
 	sleep 10
 	echo "starting server"
 
-	sr4p start
+	sr4p start ${flow_test_name}
 
 	sleep 10
 	swap_poll 
 
 	echo "stopping server"
 
-	sr4p stop
+	sr4p stop ${flow_test_name}
 
 	swap_poll 
 	sleep 10
 
 	echo "starting server"
 
-	sr4p start
+	sr4p start ${flow_test_name}
 
 	swap_poll 
 
