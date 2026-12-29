@@ -77,20 +77,28 @@ flow_includes="`cd ${SR_TEST_CONFIGS}; ls */*f[0-9][0-9].inc`"
 #   cd ${SR_TEST_CONFIGS} ; cp -r *  ${HOME}/.config/sr3
 #   cd ..
 #else
+if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
+    cd ${SR_TEST_CONFIGS} ; cp -r *  ${HOME}/.config/sr4p
+    cd ..
+   for include_file in ${flow_includes}; do
+       cp ${include_file} ~/.config/sr4p
+   done
+else
    cd ${SR_TEST_CONFIGS} ; cp -r *  ${HOME}/.config/sarra
    cd ..
+   for include_file in ${flow_includes}; do
+       cp ${include_file} ~/.config/sarra
+   done
+fi
 #fi
 
-for include_file in ${flow_includes}; do
-   cp ${include_file} ~/.config/sarra
-done
 
 if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
     config_count="`echo ${flow_configs} ${flow_includes}|wc -w`"
-    sr4p --wololo --dangerWillRobinson="${config_count}" convert ${flow_configs} ${flow_includes}
+    sr4p --wololo --dangerWillRobinson="${config_count}" convert --destination-group=${flow_test_name} ${flow_configs} ${flow_includes}
 
-    for c in "${flow_configs} ${flow_includes}"; do
-        rm ${HOME}/.config/sarra/${c}
+    for c in ${flow_configs} ${flow_includes}; do
+        rm ${HOME}/.config/sr4p/${c}
     done
 elif [ "${sarra_py_version:0:1}" == "3" ]; then
    if [  "${sarra_py_version:5:2}" -ge "54" -o "${sarra_py_version:2:2}" -gt "00" ]; then
@@ -227,7 +235,7 @@ fi
 
 
 if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
-   sr4p start
+   sr4p start ${flow_test_name}
    ret=$?
 elif [ "${sarra_py_version:0:1}" == "3" ]; then
     sr3 start

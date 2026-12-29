@@ -24,14 +24,14 @@ printf "Done Waiting (sample now:${totsarra})\n"
 
 while [ "${totsarra}" -lt "${smin}" ]; do
 
-   if [ "`sr4p status shovel/t_dd1_f00 |& tail -1 | awk ' { print $2 } '`" == 'stopped' ]; then 
+   if [ "`sr4p status ${flow_test_name}/shovel/t_dd1_f00 |& tail -1 | awk ' { print $2 } '`" == 'stopped' ]; then 
       echo "Starting shovels and waiting..."
       if [ "$SARRAC_LIB" ]; then
-         sr4p start shovel/t_dd1_f00 shovel/t_dd2_f00 shovel/t_dd2_f00
-         "$SARRAC_LIB"/sr4p start cpump/pelle_dd1_f04 &
-         "$SARRAC_LIB"/sr4p start cpump/pelle_dd2_f05             
+         sr4p start shovel/t_dd1_f00 ${flow_test_name}/shovel/t_dd2_f00 shovel/t_dd2_f00
+         "$SARRAC_LIB"/sr4p start ${flow_test_name}/cpump/pelle_dd1_f04 &
+         "$SARRAC_LIB"/sr4p start ${flow_test_name}/cpump/pelle_dd2_f05             
       elif [ "${C_ALSO}" ]; then
-         sr4p start shovel/t_dd1_f00 shovel/t_dd2_f00 shovel/t_dd2_f00 cpump/pelle_dd1_f04 cpump/pelle_dd2_f05
+         sr4p start ${flow_test_name}/shovel/t_dd1_f00 ${flow_test_name}/shovel/t_dd2_f00 ${flow_test_name}/shovel/t_dd2_f00 ${flow_test_name}/cpump/pelle_dd1_f04 ${flow_test_name}/cpump/pelle_dd2_f05
       fi
    fi
  
@@ -46,10 +46,10 @@ printf  "\nSufficient!\n"
 # if msg_stopper plugin is used this should not happen
 if [ "`sr4p status shovel/t_dd1_f00 |& tail -1 | awk ' { print $2 } '`" != 'stopped' ]; then 
     echo "Stopping shovels and waiting..."
-    sr4p stop shovel/t_dd2_f00 shovel/t_dd1_f00 
+    sr4p stop ${flow_test_name}/shovel/t_dd2_f00 ${flow_test_name}/shovel/t_dd1_f00 
 fi
 
-sr4p stop cpump/pelle_dd1_f04 cpump/pelle_dd2_f05
+sr4p stop ${flow_test_name}/cpump/pelle_dd1_f04 ${flow_test_name}/cpump/pelle_dd2_f05
 
 sleep 10
 
