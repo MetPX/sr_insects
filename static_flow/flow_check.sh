@@ -105,7 +105,7 @@ function logPermCheck {
 
     #finding the log related to the config file
     if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
-        path=$LOGDIR}/"$file1"_*.log
+        path=${LOGDIR}/"$file1"_*.log
     elif [ "${sarra_py_version:0:1}" == "3" ]; then
         path=${LOGDIR}/"$file1"_*.log
     else
