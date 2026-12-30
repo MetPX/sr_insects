@@ -89,8 +89,10 @@ function do_sr_post {
        fi
    elif [ "${POST:2:1}" == "3" ]; then
       SHIMLIB="libsr3shim.so.${lib_version}"
+      export SR_POST_CONFIG="shim_f63"
    else
       SHIMLIB="libsrshim.so.${lib_version}"
+      export SR_POST_CONFIG="shim_f63"
    fi
    printf "FIXME POST=${POST} \n" 
 

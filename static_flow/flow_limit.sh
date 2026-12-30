@@ -2,7 +2,7 @@
 
 . ./flow_include.sh
 
-countall
+
 
 #optional... look for posting processes to still be running?
 
@@ -43,9 +43,9 @@ done
 # wait for post/t_dd* logs to be done.
 
 LOGD=${CACHEDIR}/log/
-for logfname in ${LOGD}post_t_dd1_f00_01.log ${LOGD}post_t_dd2_f00_01.log ${LOGD}cpost_pelle_dd1_f04_01.log ${LOGD}cpost_pelle_dd2_f05_01.log
+for logfname in ${LOGD}post_t_dd1_f00_01.log ${LOGD}post_t_dd2_f00_01.log ${LOGD}cpost_pelle_dd1_f04_01.log ${LOGD}cpost_pelle_dd2_f05_01.log 
 do
-    fmtime="`stat -c %Y ${LOGDIR}/post_t_dd1_f00_01.log`"
+    fmtime="`stat -c %Y ${logfname}`"
     now="`date +%s`"
     how_old=$(( $now - $fmtime ))
     while [ ${how_old}  -lt 60 ]
@@ -57,41 +57,57 @@ do
         now="`date +%s`"
         fmtime="`stat -c %Y ${logfname}`"
         how_old=$(( $now - $fmtime ))
-        if [ ${how_old} -ge 60 ]; then
-            logfname=${LOGDIR}/post_t_dd2_f00_01.log
-            fmtime="`stat -c %Y ${logfname}`"
-            how_old=$(( $now - $fmtime ))
-        fi
     done
     printf "ok ${logfname} is now old enough.\n"
 done
 
-# wait for rabbitmq quiescence.
-#queued_msgcnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=$(23); }; END { print t; };'`"
-queued_msgcnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=$2; }; END { print t; };'`"
-while [ "${queued_msgcnt:-0}" -gt 0 ]; do
-        queues_with_msgs="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ && ( $2 > 0 ) { print $1; };' | sed ':a;N;$!ba;s/\\n/, /g' `"
-        printf "${flow_test_name} rabbitmq broker Still %4s messages (in queues: %s) flowing, waiting...\n" "$queued_msgcnt" "$queues_with_msgs"
-        sleep 10
-        queued_msgcnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=$2; }; END { print t; };'`"
-        wait_retry
+while [ ${totsubq} -lt 1430 ]
+do
+    printf "subscribe/q_f71 (the slowest one) has only ${totsubq}, downloads so far. waiting...\n" 
+    sleep 30
+    countall
 done
-echo "rabbitmq broker presumed quiescent"
+printf "subscribe/q_f71 has ${totsubq}, pretty much done\n" 
 
-# wait for mosquitto quiescence
-baseline_message_count="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/retained messages/count'`"
-echo "mosquitto baseline has ${baseline_message_count} messages"
-queued_msgcnt="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/store/messages/count'`"
-messages_left=$(( ${queued_msgcnt:-0} - ${baseline_message_count:-0} ))
-while [ "${messages_left:-0}" -gt 1 ]; do
-    printf "${flow_test_name}, mosquitto broker Still %4s messages flowing, waiting...\n" "${messages_left:-0}"
-    wait_retry
-    sleep 10
-    queued_msgcnt="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/store/messages/count'`"
+function wait_bunny { 
+    # wait for rabbitmq quiescence.
+    #queued_msgcnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=$(23); }; END { print t; };'`"
+    queued_msgcnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=$2; }; END { print t; };'`"
+    while [ "${queued_msgcnt:-0}" -gt 0 ]; do
+            queues_with_msgs="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ && ( $2 > 0 ) { print $1; };' | sed ':a;N;$!ba;s/\\n/, /g' `"
+            printf "${flow_test_name} rabbitmq broker Still %4s messages (in queues: %s) flowing, waiting...\n" "$queued_msgcnt" "$queues_with_msgs"
+            sleep 10
+            queued_msgcnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=$2; }; END { print t; };'`"
+            wait_retry
+    done
+    echo "rabbitmq broker presumed quiescent"
+}
+
+function wait_marangouin { 
+    # wait for mosquitto quiescence
     baseline_message_count="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/retained messages/count'`"
+    echo "mosquitto baseline has ${baseline_message_count} messages"
+    queued_msgcnt="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/store/messages/count'`"
     messages_left=$(( ${queued_msgcnt:-0} - ${baseline_message_count:-0} ))
-done
-echo "mosquitto broker presumed quiescent"
+    while [ "${messages_left:-0}" -gt 1 ]; do
+        printf "${flow_test_name}, mosquitto broker Still %4s messages flowing, waiting...\n" "${messages_left:-0}"
+        wait_retry
+        sleep 10
+        queued_msgcnt="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/store/messages/count'`"
+        baseline_message_count="`mosquitto_sub -h localhost -u bunnymaster -P ${adminpw} -C 1 -t '$SYS/broker/retained messages/count'`"
+        messages_left=$(( ${queued_msgcnt:-0} - ${baseline_message_count:-0} ))
+    done
+    echo "mosquitto broker presumed quiescent"
+
+}
+
+
+
+
+
+
+wait_bunny
+wait_marangouin
 
 for tree in $testdocroot/downloaded_by_sub_amqp $testdocroot/downloaded_by_sub_u $testdocroot/sent_by_tsource2send $testdocroot/recd_by_srpoll_test1 $testdocroot/posted_by_srpost_test2 $testdocroot/posted_by_shim $testdocroot/cfr $testdocroot/cfile
 do
@@ -115,6 +131,8 @@ do
         fi
         printf "tree ${tree} still changing, newest files is ${how_old} seconds old. \n"
         sleep 10
+        wait_bunny
+        wait_marangouin
     done
     printf "tree: ${tree} looks quiet now.\n"
 done
