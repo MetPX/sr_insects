@@ -236,7 +236,7 @@ if [ "${totpoll_mirrored}" ]; then
     calcres "${totpoll_unique:-0}" "${totpoll_mirrored:-0}" "${LGPFX}poll sftp_f62+3\t (${totpoll_mirrored}) should see the same number of items as ${LGPFX}poll sftp_f62 posted\t (${totpoll_unique})"
 fi
 
-calcres ${totsubq_uniq:-0}    ${totpoll:-0}   "${LGPFX}subscribe q_f71\t (${totsubq_uniq}) should have the same number of items as ${LGPFX}poll sftp_f62+3 (${totpoll})"
+calcres ${totsubq_uniq:-0}    ${totpoll_unique:-0}   "${LGPFX}subscribe q_f71\t (${totsubq_uniq}) should have the same number of items as ${LGPFX}poll sftp_f62+3 (${totpoll_unique:-0})"
 echo "                 | flow_post  routing |"
 calcres "${totpost1}" "${totfilesent}" "${LGPFX}post test2_f61\t\t (${totpost1}) should have the same number of files of ${LGPFX}sender \t (${totfilesent})"
 
