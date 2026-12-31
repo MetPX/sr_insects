@@ -78,13 +78,18 @@ flow_includes="`cd ${SR_TEST_CONFIGS}; ls */*f[0-9][0-9].inc`"
 #   cd ..
 #else
 if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
-    cd ${SR_TEST_CONFIGS} ; cp -r *  ${HOME}/.config/sr4p
+    cd ${SR_TEST_CONFIGS} 
+    cp -r *  ${HOME}/.config/sr4p
     cd ..
    for include_file in ${flow_includes}; do
        cp ${include_file} ~/.config/sr4p
    done
 else
-   cd ${SR_TEST_CONFIGS} ; cp -r *  ${HOME}/.config/sarra
+   cd ${SR_TEST_CONFIGS} 
+   cp -r *  ${HOME}/.config/sarra
+   if [ "${sarra_py_version:0:1}" == "3" ]; then
+        cp -r plugins ${HOME}/.config/sr3
+   fi
    cd ..
    for include_file in ${flow_includes}; do
        cp ${include_file} ~/.config/sarra
@@ -126,6 +131,11 @@ count_of_checks=0
 #xchk 8 "only rabbitmq default systems exchanges should be present."
 
 # ensure users have exchanges:
+
+if [ "$1" = "config" ]; then
+   printf "Configurations installed\n"
+   exit 0
+fi
 
 echo "Initializing with sr_audit... takes a minute or two"
 
