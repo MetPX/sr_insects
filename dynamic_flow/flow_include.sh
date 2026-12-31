@@ -539,6 +539,9 @@ function countall {
       countthem "`grep -a '\[INFO\] shim published:' $srposterlog | grep shim | wc -l`"
       totshimpost1="${tot}"
 
+      countthem "`grep -a '\[INFO\] shim published:' $srposterlog | grep -v directory| wc -l`"
+      totfileshimpost1="${tot}"
+
       countthem "`grep -a 'log after_post posted' "$LOGDIR"/sarra_download_f20_*.log | wc -l`"
   else
       countthem "`grep -a '\[INFO\] published:' $srposterlog | grep shim | wc -l`"
