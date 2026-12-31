@@ -31,6 +31,15 @@ done
 
 }
 
+
+while [ ${totsubq} -lt 1430 ]
+do
+    printf "subscribe/q_f71 (the slowest one) has only ${totsubq}, downloads so far. waiting...\n" 
+    sleep 30
+    countall
+done
+printf "subscribe/q_f71 has ${totsubq}, pretty much done\n" 
+
 #queued_msgcnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=$(23); }; END { print t; };'`"
 queued_msgcnt="`rabbitmqadmin -H localhost -u bunnymaster -p ${adminpw} -f tsv list queues | awk ' BEGIN {t=0;} (NR > 1)  && /_f[0-9][0-9]/ { t+=$2; }; END { print t; };'`"
 while [ $queued_msgcnt -gt 0 ]; do
@@ -41,6 +50,7 @@ while [ $queued_msgcnt -gt 0 ]; do
 
         wait_retry
 done
+
 
              
 for tree in $testdocroot/downloaded_by_sub_amqp $testdocroot/downloaded_by_sub_u $testdocroot/sent_by_tsource2send $testdocroot/recd_by_srpoll_test1 $testdocroot/posted_by_srpost_test2 $testdocroot/posted_by_shim $testdocroot/cfr $testdocroot/cfile

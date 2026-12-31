@@ -9,8 +9,7 @@ if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
      C_ALSO="`which sr3_cpost`"
   fi
 else
-  export SR_DEV_APPNAME=sr4p
-  C_ALSO="`which sr4p_post`"
+  C_ALSO="`which sr3_cpost`"
 fi
 
 # The directory we run the flow test scripts in...
