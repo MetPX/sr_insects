@@ -79,6 +79,16 @@ do
     done
     printf "tree: ${tree} looks quiet now.\n"
 done
+            
+# all is 1125.
+while [ ${totsubq} -lt 1100 ]
+do          
+    printf "subscribe/q_f71 (the slowest one) has only ${totsubq}, downloads so far. waiting...\n"
+    sleep 30 
+    countall
+done    
+printf "subscribe/q_f71 has ${totsubq}, pretty much done\n"
+
 
 
 date +'%s' >"${LOGDIR}/timestamp_end.txt"

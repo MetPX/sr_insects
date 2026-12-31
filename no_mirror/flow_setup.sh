@@ -71,14 +71,16 @@ flow_config_count="`echo $flow_configs | wc -w`"
 
 echo "Adding static flow test configurations..."
 if [ "$1" != "skipconfig" ]; then 
-   cd ${SR_TEST_CONFIGS} ; cp -r *  ${HOME}/.config/sr4p
-   cd ..
    if [ "${SR_DEV_APPNAME}" == "sr4p" ]; then
+       cd ${SR_TEST_CONFIGS} ; cp -r *  ${HOME}/.config/sr4p
+       cd ..
        sr4p --wololo --dangerWillRobinson=${flow_config_count} convert --destination-group=${flow_test_name} ${flow_configs}
        for c in ${flow_configs}; do
            rm ${HOME}/.config/sr4p/${c}
        done
    elif [ "${sarra_py_version:0:1}" == "3" ]; then
+       cd ${SR_TEST_CONFIGS} ; cp -r *  ${HOME}/.config/sarra
+       cd ..
       if [  "${sarra_py_version:5:2}" -ge "54" -o "${sarra_py_version:2:2}" -gt "00" ]; then
          sr3 convert ${flow_configs}
       else
